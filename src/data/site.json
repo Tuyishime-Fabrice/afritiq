@@ -1,7 +1,5 @@
 {
   "name": "AFRITIQ Technologies",
-  "tagline": "Intelligence that moves Africa forward.",
-  "metaDescription": "AFRITIQ Technologies builds AI software and AI-powered websites, advises organizations on data and AI, and trains the people who use them.",
   "url": "https://afritiq.com",
   "academyUrl": "https://academy.afritiq.com",
   "contact": {
@@ -12,13 +10,14 @@
     "registration": "[Company registration number]"
   },
   "departments": [
-    { "label": "General inquiries", "email": "info@afritiq.com", "type": "general" },
-    { "label": "Consultancy", "email": "advisory@afritiq.com", "type": "consultancy" },
-    { "label": "Training", "email": "academy@afritiq.com", "type": "training" },
-    { "label": "Product demonstrations", "email": "info@afritiq.com", "type": "demo" },
-    { "label": "Partnerships", "email": "partnerships@afritiq.com", "type": "partnership" }
+    { "type": "general", "email": "info@afritiq.com" },
+    { "type": "website", "email": "info@afritiq.com" },
+    { "type": "consultancy", "email": "advisory@afritiq.com" },
+    { "type": "training", "email": "academy@afritiq.com" },
+    { "type": "demo", "email": "info@afritiq.com" },
+    { "type": "partnership", "email": "partnerships@afritiq.com" }
   ],
   "contactDetailsConfirmed": false,
-  "replyTime": "",
+  "replyWithinWorkingDays": 0,
   "social": { "LinkedIn": "", "Instagram": "", "Facebook": "", "X": "", "YouTube": "" }
 }

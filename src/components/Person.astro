@@ -1,8 +1,0 @@
----
-interface Props { id: string; org?: "required" | "optional" }
-const { id, org = "optional" } = Astro.props;
----
-<div class="pair"><div class="field"><label for={`${id}-name`}>Your name</label><input id={`${id}-name`} name="name" autocomplete="name" required minlength="2" data-msg="Enter your name." /></div>
-<div class="field"><label for={`${id}-email`}>Email address</label><input id={`${id}-email`} name="email" type="email" autocomplete="email" required data-msg="Enter an email address like name@company.com." /></div></div>
-<div class="pair"><div class="field"><label for={`${id}-org`}>Organization <span class="muted" data-org-optional hidden={org === "required"}>(optional)</span></label><input id={`${id}-org`} name="organization" autocomplete="organization" required={org === "required"} data-msg="Enter your organization's name." /></div>
-<div class="field"><label for={`${id}-country`}>Country <span class="muted">(optional)</span></label><input id={`${id}-country`} name="country" autocomplete="country-name" /></div></div>

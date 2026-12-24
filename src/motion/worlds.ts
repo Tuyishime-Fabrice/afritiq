@@ -1,6 +1,7 @@
 /** Twelve small worlds, one for each training, each built from the same 24 bars.
     A world tells its story once, in `tale` seconds, and then rests, so nothing keeps moving beside the text.
     Visitors can take part: `Hands` carries their pointer (in the units of the picture) and the value of a slider. */
+import { W } from "@/copy/live";
 import { all, back, C, clamp, corners, deg, diamond, ease, hop, lerp, link, mod, PI, point, put, ray, rnd, slide, smooth, span, stroke, TAU, tint, weight, type Bar, type Pen, type Place, type RGB, type Word, type XY } from "./bars";
 
 export interface Hands {
@@ -13,7 +14,7 @@ export const NOBODY: Hands = { x: 0, y: 0, on: 0, pull: 0, was: () => ({ x: 0, y
 export interface World {
   id: string; tale: number;
   /** the moment that tells the story in one still picture */ still: number;
-  /** how a visitor can take part: with a tap, along a line, anywhere in the picture, or with a slider */ part?: { by: "tap" | "line" | "plane" | "pull"; text: string };
+  /** how a visitor can take part: with a tap, along a line, anywhere in the picture, or with a slider */ part?: { by: "tap" | "line" | "plane" | "pull" };
   bars(t: number, u: Place, h: Hands): Bar[];
   over?(pen: Pen, t: number, u: Place, k: number, h: Hands): void;
   words?(t: number, k: number, h: Hands): Word[];
@@ -40,7 +41,7 @@ const finance: World = { id: "finance", tale: 4.4, still: 4.4,
 
 // 2. Projects: one task runs late, and the rest of the plan moves by itself
 const TASKS = all((i) => { const j = i % 3, row = Math.floor(i / 3); return { row, j, x: -1.36 + row * 0.12 + j * 0.56 + rnd(i, 4) * 0.08, w: 0.34 + rnd(i, 5) * 0.18, y: -0.72 + row * 0.218 }; }), LATE = 10, NOW = -0.18;
-const projects: World = { id: "projects", tale: 4.2, still: 4.2, part: { by: "pull", text: "Make the task late." },
+const projects: World = { id: "projects", tale: 4.2, still: 4.2, part: { by: "pull" },
   bars(t, u, h) {
     const own = 1 - h.on, late = (wait: number) => 0.46 * (own * back((t - 1.5 - wait) / 0.6, 0.8) * (t > 1.5 + wait ? 1 : 0) + h.on * h.was(wait).pull);
     return TASKS.map((k, i) => {
@@ -50,23 +51,23 @@ const projects: World = { id: "projects", tale: 4.2, still: 4.2, part: { by: "pu
     });
   },
   over(pen, t, u, k) { const now = lerp(-1.4, NOW, smooth(t / 1.5)); stroke(pen, u, [now, -0.93], [now, 0.9], 0.018, I, k); point(pen, u, now, -0.93, 0.05, I, k); },
-  words(t, k, h) { const T = TASKS[LATE], l = Math.max(h.on, smooth((t - 1.7) / 0.4)); return [{ t: "Today", x: Math.max(-1.1, lerp(-1.4, NOW, smooth(t / 1.5)) + 0.08), y: -0.9, at: "left", size: 0.085, c: quiet, k }, { t: "Late", x: T.x + 0.06, y: T.y, at: "left", size: 0.085, c: C.forest, k: k * l * (h.on && h.pull < 0.08 ? 0 : 1) }]; } };
+  words(t, k, h) { const T = TASKS[LATE], l = Math.max(h.on, smooth((t - 1.7) / 0.4)); return [{ t: W.today, x: Math.max(-1.1, lerp(-1.4, NOW, smooth(t / 1.5)) + 0.08), y: -0.9, at: "left", size: 0.085, c: quiet, k }, { t: W.late, x: T.x + 0.06, y: T.y, at: "left", size: 0.085, c: C.forest, k: k * l * (h.on && h.pull < 0.08 ? 0 : 1) }]; } };
 
 // 3. MEAL: four quarters of one wheel, each answers the one before it
-const QUARTERS = [["Monitoring", 1.44, -0.8], ["Evaluation", 1.44, 0.8], ["Accountability", -1.44, 0.8], ["Learning", -1.44, -0.8]] as const;
+const QUARTERS = [[1.44, -0.8], [1.44, 0.8], [-1.44, 0.8], [-1.44, -0.8]] as const;
 const meal: World = { id: "meal", tale: 5, still: 5,
   bars(t, u) { return all((i) => { const n = mod(i + 6, 24), q = Math.floor(n / 6), s = 0.3 + q * 1.05 + (n % 6) * 0.07, on = smooth((t - s) / 0.25), hit = clamp((t - s) / 0.6), b = ray(u.x, u.y, 0.74 * u.s, i * 15 + 7.5, tint(D, E, on), 1, { grow: 0.13 * Math.sin(PI * hit), phase: 7.5 }); if (hit > 0 && hit < 1) { b.z = u.s * 0.16 * Math.sin(PI * hit); b.p = 0.5 * Math.sin(PI * hit); } return b; }); },
-  words(t, k) { return QUARTERS.map(([w, x, y], i): Word => ({ t: w, x, y, at: x < 0 ? "left" : "right", size: 0.115, c: tint(quiet, I, smooth((t - 0.3 - i * 1.05) / 0.3)), k: k * (0.8 + 0.2 * smooth((t - 0.3 - i * 1.05) / 0.3)) })); } };
+  words(t, k) { return QUARTERS.map(([x, y], i): Word => ({ t: W.wheel[i], x, y, at: x < 0 ? "left" : "right", size: 0.115, c: tint(quiet, I, smooth((t - 0.3 - i * 1.05) / 0.3)), k: k * (0.8 + 0.2 * smooth((t - 0.3 - i * 1.05) / 0.3)) })); } };
 
 // 4. Research: scattered points find their line, one does not
 const ODD = 17, OX = 0.34, OY = 0.56, SLOPE = Math.atan2(-0.98, 2.5);
 const research: World = { id: "research", tale: 3.6, still: 3.6,
   bars(t, u) { return all((i) => { const p = i / 23, m = back((t - 0.7 - p * 0.5) / 0.9, 1), f = clamp((t - 0.7 - p * 0.5) / 0.55); if (i === ODD) return put(u, OX, OY, V * back((t - 0.7) / 1.2, 1), 0.11, 0.11, I); const b = put(u, lerp(-1.25, 1.25, p), 0.5 - 0.98 * p + (rnd(i, 21) - 0.5) * 1.05 * (1 - m), lerp(rnd(i, 2) * 1.2, SLOPE, m), lerp(0.1, 0.1135, clamp(m)), lerp(0.1, 0.055, clamp(m)), tint(D, E, 0.4 + 0.6 * clamp(m))); if (f > 0 && f < 1) { b.z = u.s * 0.3 * Math.sin(PI * f); b.r = PI * f; } return b; }); },
   over(pen, t, u, k) { const p = span(t, 2.3, 2.8); if (p > 0) { diamond(pen, u, OX, OY, 0.19 * back((t - 2.3) / 0.6), I, k * p, 0.028); } },
-  words(t, k) { return [{ t: "Why this one?", x: OX + 0.28, y: OY, at: "left", size: 0.11, k: k * smooth((t - 2.5) / 0.4) }]; } };
+  words(t, k) { return [{ t: W.odd, x: OX + 0.28, y: OY, at: "left", size: 0.11, k: k * smooth((t - 2.5) / 0.4) }]; } };
 
 // 5. Content: a voice becomes a film
-const content: World = { id: "content", tale: 4.1, still: 4.1, part: { by: "tap", text: "Tap the picture to play it again." },
+const content: World = { id: "content", tale: 4.1, still: 4.1, part: { by: "tap" },
   bars(t, u) { return all((i) => { const p = i / 23, loud = smooth(t / 0.4), wave = 0.07 + loud * 0.95 * Math.abs(Math.sin(i * 0.52 + t * 3.4)) * (0.6 + 0.4 * Math.sin(i * 0.23 - t * 2.1)), s = (t - 2.6 - Math.abs(i - 11.5) * 0.028) / 0.95, m = back(s, 1), f = clamp(s / 0.56), tri = 1.42 * (1 - p) + 0.03, A = put(u, lerp(-1.3, 1.3, p), 0, V, wave, 0.066, tint(E, I, i % 4 ? 0 : 0.75)); if (s <= 0) return A; const b = put(u, lerp(lerp(-1.3, 1.3, p), lerp(-0.56, 0.72, p), m), 0, V, lerp(wave, tri, clamp(m)), lerp(0.066, 0.0575, clamp(m)), tint(A.c, E, clamp(m))); if (f < 1) { b.z = u.s * 0.35 * Math.sin(PI * f); b.r = (i < 12 ? 1 : -1) * PI * f; } return b; }); } };
 
 // 6. Startups: three ideas grow from the ground, each larger than the last
@@ -77,7 +78,7 @@ const startups: World = { id: "startups", tale: 3.9, still: 3.9,
 
 // 7. Leaders: one needle turns, and the others find the same direction
 const HEAD = 9, cell = (i: number): XY => [((i % 6) - 2.5) * 0.47, (Math.floor(i / 6) - 1.5) * 0.44];
-const leaders: World = { id: "leaders", tale: 3.4, still: 3.4, part: { by: "plane", text: "Turn the needle." },
+const leaders: World = { id: "leaders", tale: 3.4, still: 3.4, part: { by: "plane" },
   bars(t, u, h) {
     const to = -0.5, [hx, hy] = cell(HEAD), aim = (wait: number) => { const w = h.was(wait); return Math.atan2(w.y - hy, w.x - hx); };
     return all((i) => {
@@ -89,7 +90,7 @@ const leaders: World = { id: "leaders", tale: 3.4, still: 3.4, part: { by: "plan
 
 // 8. Education: a finger runs along a shelf, and the right book steps out
 const BOOK = 15, SHELF = 0.72;
-const education: World = { id: "education", tale: 4.2, still: 4.2, part: { by: "line", text: "Run along the shelf." },
+const education: World = { id: "education", tale: 4.2, still: 4.2, part: { by: "line" },
   bars(t, u, h) {
     const bx = (i: number) => lerp(-1.24, 1.24, i / 23), own = t < 3 ? lerp(-1.7, bx(BOOK), smooth(t / 2.6)) : bx(BOOK), cx = lerp(own, h.x, h.on), out = back((t - 2.5) / 0.7) * (1 - h.on), press = h.on > 0 ? 1 : smooth(t / 0.3) * (1 - smooth((t - 2.9) / 0.5));
     return all((i) => { const x = bx(i), high = 0.76 + 0.5 * rnd(i, 31), w = 0.08 + 0.016 * rnd(i, 32), lean = 0.2 * press * Math.exp(-(((x - cx) / 0.22) ** 2)) * (x < cx ? -1 : 1) * clamp(Math.abs(x - cx) / 0.04), near = h.on * Math.exp(-(((x - cx) / 0.06) ** 2)), r = i === BOOK ? Math.max(0.36 * out, 0.3 * near) : 0.3 * near, a = -V + lean, c = tint(D, E, 0.12 + 0.7 * rnd(i, 33)); return put(u, x + (Math.cos(a) * high) / 2, SHELF - r + (Math.sin(a) * high) / 2, a, high, w, i === BOOK ? tint(c, I, Math.max(clamp(out * 2), near)) : tint(c, I, near)); });
@@ -111,7 +112,7 @@ function robotics(): World {
   const elbow = (): XY => { const dx = hx - BASE[0], dy = hy - BASE[1], d = clamp(Math.hypot(dx, dy), 0.1, BONE * 2 - 0.001), th = Math.atan2(dy, dx) + (dx < 0 ? 1 : -1) * Math.acos(d / (2 * BONE)); return [BASE[0] + BONE * Math.cos(th), BASE[1] + BONE * Math.sin(th)]; };
   const start = () => { n = 0; held = false; [hx, hy] = from = HOME; vx = vy = grip = turn = end = leg = 0; laid = []; [ex, ey] = elbow(); };
   start();
-  return { id: "robotics", tale: 12, still: 0, start, part: { by: "plane", text: "Steer the arm." },
+  return { id: "robotics", tale: 12, still: 0, start, part: { by: "plane" },
     settle() { start(); n = 13; held = true; laid = all(() => 1, 13); hx = -0.9; hy = 0.02; [ex, ey] = elbow(); grip = 1; turn = 0.8; },
     tick(dt, h) {
       laid = laid.map((v) => Math.min(1, v + dt * 4));

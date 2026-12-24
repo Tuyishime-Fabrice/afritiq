@@ -1,0 +1,7 @@
+---
+/** How far a product is, shown as lit rays: 8 of 24 in development, 16 in pilot, all 24 when it is launched. The words stand beside it. */
+import { lit } from "@/motion/stills"; import type { STATUS } from "@/content.config";
+interface Props { status: (typeof STATUS)[number]; forest?: boolean }
+const { status, forest = false } = Astro.props;
+---
+<svg class="still gauge" viewBox="-100 -100 200 200" aria-hidden="true" set:html={lit({ development: 8, pilot: 16, launched: 24 }[status], forest)} />

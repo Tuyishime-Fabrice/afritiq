@@ -1,9 +1,0 @@
----
-import Base from "@/layouts/Base.astro"; import InquiryForm from "@/components/InquiryForm.astro"; import { site } from "@/lib/site";
----
-<Base title="Contact" description="Contact AFRITIQ Technologies about a project, a consultation, training, a product demonstration or a partnership.">
-  <section class="page-hero slim"><div class="wrap"><h1>Tell us what you are working on.</h1><p class="lead">Choose a subject and your message goes straight to the right people.{site.replyTime && ` We reply ${site.replyTime}.`}</p></div></section>
-  <section class="band flush-top" id="write"><div class="wrap form-split wide-left"><InquiryForm id="m" />
-    <aside class="contact-side stack-lg"><div><h2>Write directly</h2><dl class="small">{site.departments.map((d) => <div><dt>{d.label}</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div>)}</dl></div>
-      <div><h2>Company details</h2><address class="small">{site.name}<br />{site.contact.address}<br />{site.contact.phone}<br />{site.contact.hours}<br />{site.contact.registration}</address>{!site.contactDetailsConfirmed && <p class="caption muted">Details in square brackets are being confirmed.</p>}</div></aside></div></section>
-</Base>

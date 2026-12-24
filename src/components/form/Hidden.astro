@@ -1,0 +1,6 @@
+---
+/** What every form carries unseen: its subject, its language, when it was started, and a field that only machines fill in. */
+import { speak } from "@/copy";
+const { type } = Astro.props as { type?: string }, { lang, t } = speak(Astro);
+---
+{type && <input type="hidden" name="type" value={type} />}<input type="hidden" name="lang" value={lang} /><input type="hidden" name="startedAt" /><div class="trap" aria-hidden="true"><label>{t.forms.trap}<input name="website" tabindex="-1" autocomplete="off" /></label></div>

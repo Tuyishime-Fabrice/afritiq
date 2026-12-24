@@ -1,0 +1,16 @@
+---
+/** The lens over four papers. Without scripts it stands still over the invoice, and the list shows everything that was read. */
+import { rim } from "@/motion/stills"; import { speak } from "@/copy";
+const c = speak(Astro).t.solutions.lens, found = c.papers.flatMap((p) => p.lines.filter((l) => l.is)), number = new Map(found.map((l, i) => [l, i]));
+---
+<div class="lens" data-lens>
+  <div class="lens-say"><h2>{c.h}</h2><p class="lead">{c.p}</p></div>
+  <div class="desk">
+    <div class="papers">{c.papers.map((p) => <div class="paper" role="group" aria-label={p.name}>{p.lines.map((l) => <p class:list={{ big: l.big }} data-f={number.get(l)}>{l.t}</p>)}</div>)}</div>
+    <div class="reading" aria-hidden="true"><div class="papers seen">{c.papers.map((p) => <div class="paper">{p.lines.map((l) => l.is ? <p class:list={["found", { odd: l.odd }]}><b>{l.t}</b><i>{l.is}</i></p> : <p class:list={{ big: l.big }}>{l.t.split(" ").map((w) => <Fragment><s>{w}</s>{" "}</Fragment>)}</p>)}</div>)}</div></div>
+    <svg class="rim" viewBox="-100 -100 200 200" aria-hidden="true" set:html={rim()} /><button type="button" class="glass" aria-label={c.handle}></button>
+  </div>
+  <div class="lens-tell"><div class="lens-top"><h3>{c.record}</h3><p class="small muted" role="status" data-count={JSON.stringify([...Array(found.length + 1).keys()].map((n) => c.of(n, found.length)))}>{c.of(found.length, found.length)}</p></div>
+    <dl class="small">{found.map((l) => <div class:list={{ odd: l.odd }} data-row><dt>{l.is}</dt><dd><span>{l.t}</span>{l.odd && <em>{c.check}</em>}</dd></div>)}</dl>
+    <p class="lens-do"><button type="button" class="btn line sm" data-all={c.all} data-back={c.back} aria-pressed="false">{c.all}</button><span class="caption muted"><span class="lens-hint">{c.hint}</span> {c.note}</span></p></div>
+</div>

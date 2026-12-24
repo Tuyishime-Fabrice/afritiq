@@ -1,13 +1,13 @@
-/** Plays the small worlds in one picture frame. Between two worlds the same 24 bars fly over and rebuild themselves.
-    A world tells its story once and rests. Visitors can take part with a pointer, a finger or the keys, and can pause it. */
+/** Plays pictures that move, such as the twelve small worlds, in one frame. Between two worlds the same 24 bars fly over and rebuild themselves.
+    A picture tells its story once and rests. Visitors can take part with a pointer, a finger or the keys, and can pause it. */
 import { clamp, draw, fly, lerp, smooth, type Bar, type Place } from "./bars";
 import { moves, signs, stage } from "./stage";
-import { worlds, type Hands, type World } from "./worlds";
+import type { Hands, World } from "./worlds";
 
 export type State = "plays" | "waits" | "rests";
-export function scene(box: HTMLElement, tell: { state(s: State): void; pull(v: number): void }) {
-  const canvas = box.querySelector("canvas")!, write = signs(box.querySelector<HTMLElement>(".signs")!), all = worlds(); let w: World = all[0], t = 0, grow = 1, from: Bar[] | null = null, now: Bar[] = [], hold = 0, paused = false, wait = 0, state: State = "rests";
-  const is = (s: State) => { if (s !== state) tell.state((state = s)); };
+export function scene(box: HTMLElement, all: World[], tell: { state?(s: State): void; pull?(v: number): void } = {}) {
+  const canvas = box.querySelector("canvas")!, write = signs(box.querySelector<HTMLElement>(".signs")!); let w: World = all[0], t = 0, grow = 1, from: Bar[] | null = null, now: Bar[] = [], hold = 0, paused = false, wait = 0, state: State = "rests";
+  const is = (s: State) => { if (s === state) return; state = s; tell.state?.(s); };
   // ---------- the visitor's hands ----------
   const past: { t: number; x: number; y: number; pull: number }[] = []; let clock = 0, on = 0, using = false, x = 0, y = 0, pull = 0, tx = 0, ty = 0, tp = 0;
   const hands: Hands = { get x() { return x; }, get y() { return y; }, get on() { return on; }, get pull() { return pull; }, was(sec) { const want = clock - sec; for (let i = past.length - 1; i >= 0; i--) if (past[i].t <= want) return past[i]; return past[0] ?? { x, y, pull }; } };
@@ -37,7 +37,7 @@ export function scene(box: HTMLElement, tell: { state(s: State): void; pull(v: n
     show(i: number, first = false) { if (all[i] === w && !first) return; w = all[i]; reset(); if (!moves()) w.settle?.(); from = first || !now.length ? null : now; grow = from ? 0 : 1; wait = from ? 0.16 : 0; },
     replay() { reset(); is("plays"); },
     /** The slider, or a drag on the picture: 0 to 1. */
-    pull(v: number) { tp = v; if (!using) { using = true; on = 0; t = w.tale; } tell.pull(v); act(); },
+    pull(v: number) { tp = v; if (!using) { using = true; on = 0; t = w.tale; } tell.pull?.(v); act(); },
     /** One step with a key or a button. Five seconds after the last step the picture goes on by itself. */
     steer(dx: number, dy: number) { const step = by() === "line" ? 2.48 / 23 : 0.2; if (!using) { using = true; [x, y] = [tx, ty] = by() === "line" ? [0, 0] : [0.2, -0.4]; } tx = clamp(tx + dx * step, -1.4, 1.4); ty = clamp(ty + dy * step, -0.95, 0.85); act(); clearTimeout(rest); rest = window.setTimeout(() => { using = false; act(); }, 5000); },
   };

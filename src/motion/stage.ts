@@ -49,4 +49,4 @@ export function signs(box: HTMLElement) {
   return (u: Place, words: readonly Word[]) => { for (let i = 0; i < Math.max(words.length, pool.length); i++) set(i, words[i], u); };
 }
 
-export { moves } from "./moves";
+export { moves, onMoves } from "./moves";

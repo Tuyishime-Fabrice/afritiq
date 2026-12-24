@@ -1,15 +1,15 @@
 ---
 import "@/styles/fonts.css"; import "@/styles/afritiq.css"; import "@/styles/site.css";
-import Head from "@/components/Head.astro"; import Header from "@/components/Header.astro"; import Footer from "@/components/Footer.astro"; import { live, liveHash } from "@/lib/live";
-interface Props { title: string; description: string; image?: string; type?: string; schema?: object[]; noindex?: boolean }
-const kind = import.meta.env.PUBLIC_ANALYTICS, id = import.meta.env.PUBLIC_ANALYTICS_ID;
-Astro.csp?.insertScriptHash(liveHash);
+import Head, { type Props as Page } from "@/components/Head.astro"; import Header from "@/components/Header.astro"; import Footer from "@/components/Footer.astro"; import { live, liveHash, turn, turnHash } from "@/lib/live"; import { speak } from "@/copy";
+type Props = Page;
+const { lang, t } = speak(Astro), kind = import.meta.env.PUBLIC_ANALYTICS, id = import.meta.env.PUBLIC_ANALYTICS_ID;
+Astro.csp?.insertScriptHash(liveHash); Astro.csp?.insertStyleHash(turnHash);
 ---
 <!doctype html>
-<html lang="en">
-  <head><Head {...Astro.props} /><script is:inline set:html={live} />
+<html lang={lang}>
+  <head><Head {...Astro.props} /><style is:inline set:html={turn}></style><script is:inline set:html={live} />
     {kind === "plausible" && id && <script is:inline defer data-domain={id} src="https://plausible.io/js/script.js"></script>}
     {kind === "cloudflare" && id && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: id })}></script>}
   </head>
-  <body id="top"><a class="skip" href="#main">Skip to content</a><Header /><main id="main"><slot /></main><Footer /><script>import "@/lib/forms";</script></body>
+  <body id="top"><a class="skip" href="#main">{t.common.skip}</a><Header /><main id="main"><slot /></main><Footer /><script>import "@/lib/forms";</script></body>
 </html>

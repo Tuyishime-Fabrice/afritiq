@@ -1,0 +1,7 @@
+---
+/** The eight sectors: three of the 24 bars for each. */
+import "@/styles/sectors.css"; import { sector } from "@/motion/stills"; import { speak } from "@/copy";
+const { t, to } = speak(Astro);
+---
+<ul class="sectors" data-sectors><canvas aria-hidden="true"></canvas>{t.industries.items.map((i, k) => <li><a href={to(`/industries/#${i.id}`)}><svg class="still" viewBox="-100 -100 200 200" aria-hidden="true" set:html={sector(k)} /><span>{i.name}</span></a></li>)}</ul>
+<script>import "@/motion/sectorlist";</script>

@@ -1,0 +1,14 @@
+---
+import Base from "@/layouts/Base.astro"; import LastRay from "@/components/LastRay.astro"; import { Image } from "astro:assets"; import { TOPICS } from "@/content.config"; import { fmtDate, isoDay, readingMinutes } from "@/lib/site"; import { articles } from "@/lib/content"; import { everyLanguage, speak } from "@/copy";
+export const getStaticPaths = everyLanguage;
+const { lang, t, to } = speak(Astro), c = t.insights, posts = (await articles(lang)).sort((a, b) => Number(b.data.featured) - Number(a.data.featured)), used = TOPICS.filter((k) => posts.some((p) => p.data.topic === k));
+---
+<Base title={c.title} description={c.description}>
+  <section class="page-hero slim"><div class="wrap"><h1>{c.h}</h1><p class="lead">{c.lead}</p>
+    <form class="filters" data-topics><fieldset><legend class="sr-only">{c.topic}</legend>{["", ...used].map((k, i) => <label class="pick"><input type="radio" name="topic" value={k} checked={!i} autocomplete="off" /><span>{k ? c.topics[k] : c.all}</span></label>)}</fieldset></form></div></section>
+  <div class="wrap article-list">{posts.map((p, i) => <article class:list={{ first: i === 0 }} data-topic={p.data.topic}>{p.data.picture && <a href={to(`/insights/${p.slug}/`)} tabindex="-1" aria-hidden="true"><Image src={p.data.picture} alt="" widths={i ? [240, 480] : [480, 960, 1400]} sizes={i ? "(max-width:52rem) 92vw, 15rem" : "(max-width:52rem) 92vw, 44rem"} loading={i ? "lazy" : "eager"} /></a>}<div><h2><a href={to(`/insights/${p.slug}/`)}>{p.data.title}</a></h2><p>{p.data.summary}</p><p class="small muted">{c.topics[p.data.topic]}, <time datetime={isoDay(p.data.date)}>{fmtDate(p.data.date, lang)}</time>, {c.minutes(readingMinutes(p.body ?? ""))}</p></div></article>)}</div>
+  <LastRay {...c.last} />
+</Base>
+<script>
+  const f = document.querySelector<HTMLFormElement>("[data-topics]"); f?.addEventListener("change", () => { const t = String(new FormData(f).get("topic")); document.querySelectorAll<HTMLElement>("[data-topic]").forEach((a) => (a.hidden = Boolean(t) && a.dataset.topic !== t)); });
+</script>

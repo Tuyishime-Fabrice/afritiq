@@ -1,0 +1,15 @@
+---
+import "@/styles/products.css"; import Base from "@/layouts/Base.astro"; import Status from "@/components/Status.astro"; import Gauge from "@/components/Gauge.astro"; import EngineConcept from "@/components/EngineConcept.astro"; import InquiryForm from "@/components/form/InquiryForm.astro"; import LastRay from "@/components/LastRay.astro"; import { products } from "@/lib/content"; import { everyEntry, speak } from "@/copy";
+export const getStaticPaths = () => everyEntry(products, (p) => ({ p }));
+const { p } = Astro.props, { t, to } = speak(Astro), d = p.data, c = t.products, o = c.one, launched = d.status === "launched", ask = launched ? o.demo : o.pilot;
+---
+<Base title={d.name} description={d.summary.length > 165 ? d.summary.split(". ")[0].replace(/\.?$/, ".") : d.summary} image="/og/labs.png">
+  <section class="open" data-ground="forest"><div class="wrap"><div class="open-say"><nav class="crumb small" aria-label={t.common.crumb}><a href={to("/products/")}>{t.common.nav[4][1]}</a><span aria-hidden="true">/</span><span aria-current="page">{d.name}</span></nav><h1>{d.name}</h1><p class="lead">{d.tagline}</p><p class="stage"><Status status={d.status} /><span class="small">{t.common.status[d.status].means}</span></p><p class="actions"><a class="btn" href="#demo">{ask.h}</a>{d.visual && <a class="btn line" href="#concept">{c.engine.h}</a>}</p></div><Gauge status={d.status} forest /></div></section>
+  <section class="band"><div class="wrap aside-head"><h2>{o.problem}</h2><p class="lead">{d.problem}</p></div></section>
+  {d.visual === "recruitment" && <section class="band flush-top" id="concept"><div class="wrap"><div class="two-texts head-pair"><h2>{c.engine.h}</h2><p class="lead">{c.engine.p}</p></div><EngineConcept live /><ol class="flow">{c.engine.flow.map((f, i) => <li class:list={{ on: i === 1 }}><h3>{f.h}</h3><p class="small">{f.p}</p></li>)}</ol></div></section>}
+  <section class="band" data-ground="sand"><div class="wrap aside-head"><h2>{launched ? o.does : o.designed}</h2><dl class="lines">{d.capabilities.map((x) => <div><dt>{x.name}</dt><dd>{x.detail}</dd></div>)}</dl></div></section>
+  <section class="band"><div class="wrap split"><div><h2>{o.who}</h2><ul class="ticks">{d.customers.map((x) => <li>{x}</li>)}</ul></div><div><h2>{launched ? o.changes : o.expect}</h2><dl class="caps one">{d.benefits.map((x) => <div><dt>{x.name}</dt><dd>{x.detail}</dd></div>)}</dl></div></div></section>
+  <section class="band" data-ground="sand"><div class="wrap aside-head"><h2>{o.today}</h2><p class="lead">{d.stage}</p></div></section>
+  <section class="band" id="demo"><div class="wrap form-split"><div class="stack"><h2>{ask.h}</h2><p class="lead">{ask.p}</p></div><InquiryForm type="demo" subject={d.name} id="d" /></div></section>
+  <LastRay {...c.last} />
+</Base>

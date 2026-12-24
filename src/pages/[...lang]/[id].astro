@@ -1,0 +1,10 @@
+---
+/** Privacy, terms and accessibility. The texts lie in src/content/legal. */
+import Base from "@/layouts/Base.astro"; import { render } from "astro:content"; import { everyEntry, speak } from "@/copy"; import { legalPages } from "@/lib/content";
+export const getStaticPaths = () => everyEntry(legalPages, (p) => ({ p }));
+const { p } = Astro.props, { t } = speak(Astro), { Content, headings } = await render(p), parts = headings.filter((h) => h.depth === 2);
+---
+<Base title={p.data.title} description={p.data.description}>
+  <section class="page-hero slim"><div class="wrap"><h1>{p.data.title}</h1>{p.data.notice && <p class="notice warning">{p.data.notice}</p>}</div></section>
+  <div class="wrap legal"><nav class="on-page" aria-labelledby="on-page"><h2 id="on-page">{t.legal.on}</h2><ul>{parts.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul></nav><div class="prose"><Content /></div></div>
+</Base>

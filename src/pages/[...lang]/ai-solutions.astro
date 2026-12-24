@@ -1,0 +1,18 @@
+---
+import "@/styles/field.css"; import "@/styles/solutions.css"; import Base from "@/layouts/Base.astro"; import Field from "@/components/Field.astro"; import Lens from "@/components/Lens.astro"; import Still from "@/components/Still.astro"; import Gauge from "@/components/Gauge.astro"; import Status from "@/components/Status.astro"; import LastRay from "@/components/LastRay.astro";
+import { build } from "@/motion/stills"; import { products } from "@/lib/content"; import { everyLanguage, speak } from "@/copy";
+export const getStaticPaths = everyLanguage;
+const { lang, t, to } = speak(Astro), c = t.solutions, b = c.build, s = c.stages, own = await products(lang);
+---
+<Base title={c.title} description={c.description} image="/og/labs.png">
+  <section class="open field-open" data-ground="forest" data-filings><Field /><div class="wrap"><div class="open-say"><h1>{c.h}</h1><p class="lead">{c.lead}</p><p class="actions"><a class="btn" href={to("/contact/#write")}>{c.describe}</a><a class="btn line" href="#build">{c.see}</a></p></div><div class="pole"></div></div></section>
+  <section class="band" data-ground="sand" id="lens"><div class="wrap"><Lens /></div></section>
+  <section class="band" id="build"><div class="wrap"><div class="two-texts head-pair"><h2>{b.h}</h2><p class="lead">{b.p}</p></div>
+    <div class="making" data-making><div class="making-pic" data-ground="forest" role="img" aria-label={b.items[0].picture}><canvas></canvas><div class="signs"></div></div>
+      <div class="making-list">{b.items.map((i, k) => <details name="build" open={!k} data-picture={i.picture}><summary><h3>{i.name}</h3></summary><div class="making-text"><Still art={build(k)} label={i.picture} /><p>{i.summary}</p><dl><div><dt>{b.example}</dt><dd>{i.example}</dd></div><div><dt>{b.receive}</dt><dd>{i.receive}</dd></div></dl></div></details>)}</div></div></div></section>
+  <section class="band" data-ground="sand" id="stages"><div class="wrap"><div class="two-texts head-pair"><h2>{s.h}</h2><p class="lead">{s.p}</p></div>
+    <fieldset class="track"><legend class="sr-only">{s.h}</legend><ol>{s.items.map((i, k) => <li><h3>{i.h}</h3><p class="small">{i.p}</p><p class="small kept"><b>{s.keep}</b> {i.out}</p><p class="small left">{s.left}</p><label class="pick"><input type="radio" name="stop" value={k + 1} checked={k === s.items.length - 1} autocomplete="off" /><span>{k < s.items.length - 1 ? s.stop : s.whole}</span></label></li>)}</ol></fieldset></div></section>
+  <section class="band"><div class="wrap aside-head"><div><h2>{c.products.h}</h2><p class="lead">{c.products.p}</p><p class="after"><a class="go" href={to("/products/")}>{c.products.go}</a></p></div><ul class="own">{own.map((p) => <li><Gauge status={p.data.status} /><div><h3><a href={to(`/products/${p.slug}/`)}>{p.data.name}</a></h3><Status status={p.data.status} /><p>{p.data.tagline}</p></div></li>)}</ul></div></section>
+  <LastRay {...c.last} />
+</Base>
+<script>import "@/motion/solutions";</script>

@@ -1,0 +1,13 @@
+export const home = {
+  lead: "AFRITIQ builds AI software and AI-powered websites, advises organizations on data and AI, and trains the people who use them.",
+  see: "See what we do", find: "Find a training",
+  solutions: { h: "AI solutions", lead: "Software that reads, sorts, predicts and answers, built around one task in your organization. A person decides.", ask: "Ask the network", note: "Examples made up for this page.", go: "See AI solutions", by: "Built by AFRITIQ Labs", picture: (from: string, to: string) => `A network of 24 links weighs ${from} and reaches one decision: ${to}.` },
+  websites: { h: "AI-powered websites", lead: "Websites with an AI chatbot that serves your customers at any hour and supports your marketing.", points: ["Answers questions and guides people to the right page", "Shows you what customers ask for", "Says that it is an AI, and asks before it sends an offer"], note: "The conversation in the picture is an example.", go: "See AI-powered websites", by: "Built by AFRITIQ Labs", picture: "A website on a phone. A visitor asks for a room, the AI assistant answers and asks whether it may send an offer." },
+  consultancy: { h: "Consultancy", lead: "We find where data and AI can help, what to do first and what to leave alone.", p: "We start from the choice you have to make. Sometimes the answer is a better report and no AI at all. We will say so.", go: "See consultancy", by: "Given by AFRITIQ Advisory", picture: "Twenty ideas in the order of their worth. The best one is marked: do this first. Four lie apart: leave alone." },
+  training: { h: "Workshops and training in AI", lead: "Twelve programmes for people and teams, from a first course in AI and data to IoT and robotics.", p: "Each one is made for the work people already do: keeping books, running projects, teaching, receiving guests.", go: "Turn the dial", by: "Taught by AFRITIQ Academy", picture: "Twelve steps lead upward, one for each training." },
+  dial: "Which training fits your work?",
+  product: { points: ["Designed to connect to the recruitment platform you already use", "Designed to show the evidence behind every suggestion", "Leaves the choice with the recruiter"], read: "Read about the engine", pilot: "Ask about a pilot" },
+  sectors: { h: "Where we can help", p: "Eight sectors where better evidence changes everyday decisions, three rays for each. We have set out what we would look at first.", go: "See all sectors" },
+  insights: { h: "Latest insights", go: "All articles" },
+  last: { h: "Have a decision you want to improve?", p: "Tell us what it is and who makes it. We will reply with questions, and an honest view of whether we can help." },
+};

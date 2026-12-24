@@ -1,25 +1,20 @@
 ---
-import { site, isPlaceholder } from "@/lib/site"; import Reader from "./Reader.astro";
-const social = Object.entries(site.social).filter(([, u]) => u);
-const cols = [
-  { h: "What we do", l: [["AI solutions", "/ai-solutions/"], ["AI-powered websites", "/ai-websites/"], ["Consultancy", "/consultancy/"], ["Workshops and training", "/training/"], ["Products", "/products/"]] },
-  { h: "Company", l: [["About", "/about/"], ["Industries", "/industries/"], ["Insights", "/insights/"], ["Contact", "/contact/"]] },
-];
+import { site, isPlaceholder } from "@/lib/site"; import { speak, to as address } from "@/copy"; import { languages, main } from "@/copy/languages.mjs"; import Reader from "./Reader.astro"; import Hidden from "./form/Hidden.astro";
+const { lang, t, to } = speak(Astro), f = t.common.foot, social = Object.entries(site.social).filter(([, u]) => u), path = Astro.url.pathname, plain = lang === main ? path : path.replace(`/${lang}`, "") || "/";
 ---
 <footer class="foot" data-ground="forest"><div class="wrap">
   <div class="foot-main">
-    <div class="stack"><img src="/brand/afritiq-primary-on-dark.svg" width="236" height="56" alt="AFRITIQ Technologies" loading="lazy" /><p class="muted">{site.tagline}</p>
+    <div class="stack"><img src="/brand/afritiq-primary-on-dark.svg" width="236" height="56" alt="AFRITIQ Technologies" loading="lazy" /><p class="muted">{t.common.tagline}</p>
       <address class="small"><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><br />{site.contact.phone}<br />{site.contact.address}</address></div>
-    {cols.map((c) => <nav aria-label={c.h}><h2>{c.h}</h2><ul>{c.l.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul></nav>)}
+    {[f.what, f.company].map((c) => <nav aria-label={c.h}><h2>{c.h}</h2><ul>{c.links.map(([h, name]) => <li><a href={to(h)}>{name}</a></li>)}</ul></nav>)}
     <form class="news" action="/api/inquiry/" method="post" data-inquiry novalidate>
-      <h2>Insights by email</h2><p class="small muted">One practical article when we publish. Nothing else.</p>
-      <input type="hidden" name="type" value="newsletter" /><input type="hidden" name="startedAt" /><div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
-      <div class="field"><label for="news-email">Email address</label><div class="join"><input id="news-email" name="email" type="email" autocomplete="email" required /><button class="btn sm">Sign up</button></div></div>
-      <label class="choice caption"><input type="checkbox" name="consent" value="yes" required data-msg="Tick the box to receive articles by email." /><span>Send me articles by email. I can unsubscribe at any time. <a href="/privacy/">Privacy</a></span></label>
+      <h2>{f.news.h}</h2><p class="small muted">{f.news.p}</p><Hidden type="newsletter" />
+      <div class="field"><label for="news-email">{f.news.email}</label><div class="join"><input id="news-email" name="email" type="email" autocomplete="email" required /><button class="btn sm">{f.news.send}</button></div></div>
+      <label class="choice caption"><input type="checkbox" name="consent" value="yes" required data-msg={f.news.tick} /><span>{f.news.consent} <a href={to("/privacy/")}>{f.legal[0][1]}</a></span></label>
       <div class="form-status" role="status"></div>
     </form>
   </div>
-  <div class="foot-end caption muted"><p>© {new Date().getFullYear()} {site.name}. {isPlaceholder(site.contact.registration) ? site.contact.registration : `Registration ${site.contact.registration}`}</p>
-    <p>{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}<a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><button type="button" data-moves hidden>Turn movement off</button></p></div>
+  <div class="foot-end caption muted"><p>© {new Date().getFullYear()} {site.name}. {isPlaceholder(site.contact.registration) ? site.contact.registration : `${f.registration} ${site.contact.registration}`}</p>
+    <p>{languages.length > 1 && languages.map((l: string) => <a href={address(l, plain)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{new Intl.DisplayNames([l], { type: "language" }).of(l)}</a>)}{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}{f.legal.map(([h, name]) => <a href={to(h)}>{name}</a>)}<button type="button" data-moves hidden>{f.moves}</button></p></div>
 </div>
   <Reader /></footer>

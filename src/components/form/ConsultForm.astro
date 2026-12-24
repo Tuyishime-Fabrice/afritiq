@@ -1,0 +1,42 @@
+---
+/** The consultation request in three short steps. Without scripts all three stand on the page and the form posts normally. */
+import Hidden from "./Hidden.astro"; import Consent from "./Consent.astro"; import { speak } from "@/copy";
+const { t } = speak(Astro), c = t.consultancy.form, p = t.forms.person, o = t.forms.optional;
+const sel = [{ n: "sector", l: c.sector, o: [...t.industries.items.map((i) => i.name), c.other] }, { n: "size", ...c.size }, { n: "timing", ...c.timing }, { n: "dataState", ...c.data }, { n: "budget", ...c.budget }];
+---
+<form class="form consult" action="/api/inquiry/" method="post" data-inquiry novalidate>
+  <Hidden type="consultancy" />
+  <div class="progress"><p class="small"><strong set:html={c.step(`<span data-now>1</span>`)} /></p><svg viewBox="0 0 300 6" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="300" height="6" /><rect data-bar width="100" height="6" /></svg></div>
+  <section data-step class="stack"><h3 tabindex="-1">{c.needs}</h3>
+    <fieldset data-min={c.area}><legend>{c.every}</legend><div class="picks">{[...t.consultancy.topics.items.map((i) => ({ id: i.id, name: i.name })), { id: "", name: c.unsure }].map((n) => <label class="pick"><input type="checkbox" name="needs" value={n.name} data-topic={n.id || undefined} /><span>{n.name}</span></label>)}</div></fieldset>
+    <div class="field"><label for="c-msg">{c.problem}</label><textarea id="c-msg" name="message" rows="5" required minlength="20" data-msg={c.problemSay}></textarea><p class="hint">{c.plain}</p></div></section>
+  <section data-step class="stack"><h3 tabindex="-1">{c.org}</h3><div class="field"><label for="c-org">{c.orgName}</label><input id="c-org" name="organization" autocomplete="organization" required minlength="2" data-msg={p.orgSay} /></div>
+    <div class="pair">{sel.map((s) => <div class="field"><label for={`c-${s.n}`}>{s.l} <span class="muted">{o}</span></label><select id={`c-${s.n}`} name={s.n}><option value="">{t.forms.choose}</option>{s.o.map((x) => <option>{x}</option>)}</select></div>)}</div></section>
+  <section data-step class="stack"><h3 tabindex="-1">{c.reach}</h3>
+    <div class="pair"><div class="field"><label for="c-name">{p.name}</label><input id="c-name" name="name" autocomplete="name" required minlength="2" data-msg={p.nameSay} /></div><div class="field"><label for="c-role">{c.role} <span class="muted">{o}</span></label><input id="c-role" name="role" autocomplete="organization-title" /></div>
+      <div class="field"><label for="c-email">{c.email}</label><input id="c-email" name="email" type="email" autocomplete="email" required data-msg={p.emailSay} /></div><div class="field"><label for="c-phone">{c.phone} <span class="muted">{o}</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" /></div></div>
+    <div class="notice" data-review hidden></div><Consent /></section>
+  <div class="form-status" role="status"></div>
+  <p class="actions"><button type="button" class="btn line" data-back hidden>{c.back}</button><button type="button" class="btn" data-next>{c.next}</button><button class="btn" data-send>{c.send}</button></p>
+</form>
+<script>
+  import { check } from "@/lib/forms"; import { W } from "@/copy/live";
+  const f = document.querySelector<HTMLFormElement>("form.consult");
+  if (f) {
+    const steps = [...f.querySelectorAll<HTMLElement>("[data-step]")], q = <T extends Element>(s: string) => f.querySelector<T>(s)!, KEY = "afritiq-consultation";
+    const back = q<HTMLButtonElement>("[data-back]"), next = q<HTMLButtonElement>("[data-next]"), send = q<HTMLButtonElement>("[data-send]"), review = q<HTMLElement>("[data-review]"); let at = 0;
+    const show = (n: number, focus = true) => {
+      at = n; f.dataset.on = ""; steps.forEach((s, i) => (s.hidden = i !== n)); back.hidden = n === 0; next.hidden = n === steps.length - 1; send.hidden = !next.hidden;
+      q("[data-now]").textContent = String(n + 1); q("[data-bar]").setAttribute("width", String((n + 1) * 100));
+      if (n === 2) { const d = new FormData(f); review.hidden = false; review.replaceChildren(); const p = document.createElement("p"), b = document.createElement("strong"); b.textContent = W.asking; p.append(b, d.getAll("needs").join(", ")); const m = document.createElement("p"); m.textContent = `${W.forOrg(String(d.get("organization")))} ${String(d.get("message")).slice(0, 220)}`; review.append(p, m); }
+      if (focus) steps[n].querySelector<HTMLElement>("h3")?.focus();
+    };
+    const save = () => { try { const o: Record<string, string[]> = {}; new FormData(f).forEach((v, k) => { if (!["website", "startedAt", "consent", "type", "lang"].includes(k)) (o[k] ??= []).push(String(v)); }); sessionStorage.setItem(KEY, JSON.stringify(o)); } catch { /* storage is optional */ } };
+    try { const o = JSON.parse(sessionStorage.getItem(KEY) ?? "null"); if (o) for (const el of f.elements as unknown as HTMLInputElement[]) if (o[el.name]) el.type === "checkbox" ? (el.checked = o[el.name].includes(el.value)) : (el.value = o[el.name][0]); } catch { /* ignore */ }
+    next.addEventListener("click", () => { const bad = check(steps[at]); bad ? bad.focus() : show(at + 1); });
+    back.addEventListener("click", () => show(at - 1)); f.addEventListener("input", save);
+    f.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT" && at < 2) { e.preventDefault(); next.click(); } });
+    f.addEventListener("sent", () => { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } });
+    show(0, false);
+  }
+</script>

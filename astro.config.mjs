@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
+import { languages, main } from "./src/copy/languages.mjs";
 
 // Settings come from .env on a computer and from the environment on a server. What is already set in the environment wins.
 try { process.loadEnvFile(); } catch { /* there is no .env file */ }
@@ -11,6 +12,10 @@ export default defineConfig({
   site: address,
   output: "static",
   trailingSlash: "always",
+  // English has no language in its addresses. Another language comes after the first slash: /fr/training/. See docs/french.md.
+  i18n: { defaultLocale: main, locales: languages, routing: { prefixDefaultLocale: false } },
+  // A page is fetched as soon as a visitor points at its link, so that it is there when they press. Never on a slow or metered connection.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   adapter: node({ mode: "standalone" }),
   integrations: [sitemap({ filter: (page) => !page.includes("/admin") && !page.includes("/contact/sent") })],
   build: { inlineStylesheets: "never", assets: "assets" },

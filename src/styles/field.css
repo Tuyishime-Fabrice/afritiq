@@ -1,0 +1,3 @@
+/* The field behind a title. The words stand on plain Forest, the bars beside or below them. */
+.filings{position:absolute;inset:0;z-index:-1;pointer-events:none} .filings :is(canvas,.still){position:absolute;inset:0;width:100%;height:100%} .live .filings .still{display:none} :root:not(.live) .filings canvas{display:none}
+@media(max-width:60rem){.field-open .pole{height:clamp(15rem,62vw,24rem)} .filings .still{inset:auto auto 0 50%;width:58rem;max-width:none;height:26rem;transform:translateX(-75%)}}

@@ -1,14 +1,14 @@
 ---
-import { nav } from "@/lib/site";
-const here = Astro.url.pathname, mark = (h: string) => (here.startsWith(h) ? "page" : undefined);
+import { speak } from "@/copy";
+const { t, to } = speak(Astro), here = Astro.url.pathname, nav = t.common.nav.map(([href, label]) => ({ href: to(href), label })), mark = (h: string) => (here.startsWith(h) ? "page" : undefined);
 ---
 <header class="top" data-ground="forest">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="AFRITIQ home"><picture><source media="(max-width:30rem)" srcset="/brand/afritiq-compact-small-on-dark.svg" width="120" height="24" /><img src="/brand/afritiq-compact-on-dark.svg" width="181" height="36" alt="AFRITIQ" /></picture></a>
-    <nav class="bar" aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={mark(n.href)}>{n.label}</a>)}<i aria-hidden="true"></i></nav>
-    <a class="btn sm" href="/contact/">Start a conversation</a>
-    <details class="menu"><summary aria-label="Menu"><span></span></summary>
-      <nav aria-label="Main, small screens">{nav.map((n) => <a href={n.href} aria-current={mark(n.href)}>{n.label}</a>)}</nav>
+    <a class="brand" href={to("/")} aria-label={t.common.home}><picture><source media="(max-width:30rem)" srcset="/brand/afritiq-compact-small-on-dark.svg" width="120" height="24" /><img src="/brand/afritiq-compact-on-dark.svg" width="181" height="36" alt="AFRITIQ" /></picture></a>
+    <nav class="bar" aria-label={t.common.main}>{nav.map((n) => <a href={n.href} aria-current={mark(n.href)}>{n.label}</a>)}<i aria-hidden="true"></i></nav>
+    <a class="btn sm" href={to("/contact/")}>{t.common.start}</a>
+    <details class="menu"><summary aria-label={t.common.menu}><span></span></summary>
+      <nav aria-label={t.common.small}>{nav.map((n) => <a href={n.href} aria-current={mark(n.href)}>{n.label}</a>)}</nav>
     </details>
   </div>
 </header>

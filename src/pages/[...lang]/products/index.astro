@@ -1,0 +1,13 @@
+---
+import "@/styles/field.css"; import "@/styles/products.css"; import Base from "@/layouts/Base.astro"; import Status from "@/components/Status.astro"; import Field from "@/components/Field.astro"; import Gauge from "@/components/Gauge.astro"; import LastRay from "@/components/LastRay.astro"; import { STATUS } from "@/content.config"; import { products } from "@/lib/content"; import { everyLanguage, speak } from "@/copy";
+export const getStaticPaths = everyLanguage;
+const { lang, t, to } = speak(Astro), c = t.products, all = await products(lang);
+---
+<Base title={c.title} description={c.description} image="/og/labs.png">
+  <section class="open field-open low" data-ground="forest" data-filings><Field /><div class="wrap"><div class="open-say"><h1>{c.h}</h1><p class="lead">{c.lead}</p></div><div class="pole"></div></div></section>
+  <section class="band"><div class="wrap"><ul class="catalogue">{all.map((p) => <li><Gauge status={p.data.status} /><div class="stack"><h2><a href={to(`/products/${p.slug}/`)}>{p.data.name}</a></h2><Status status={p.data.status} /><p class="lead">{p.data.summary}</p><p class="small muted">{c.for} {p.data.customers.map((x, i) => (i ? x[0].toLowerCase() + x.slice(1) : x[0].toLowerCase() + x.slice(1))).join(", ")}</p><p><a class="go" href={to(`/products/${p.slug}/`)}>{c.read}</a></p></div></li>)}</ul></div></section>
+  <section class="band" data-ground="sand"><div class="wrap"><div class="two-texts head-pair"><h2>{c.labels.h}</h2><p class="lead">{c.labels.p}</p></div><ul class="legend">{STATUS.map((s) => <li><Gauge status={s} /><h3>{t.common.status[s].name}</h3><p>{t.common.status[s].means}</p></li>)}</ul></div></section>
+  <section class="band"><div class="wrap cols"><h2>{c.idea.h}</h2><div class="stack"><p class="lead">{c.idea.p}</p><p><a class="btn" href={to("/contact/?type=partnership#write")}>{c.idea.go}</a></p></div></div></section>
+  <LastRay {...c.last} />
+</Base>
+<script>import "@/motion/magnet";</script>

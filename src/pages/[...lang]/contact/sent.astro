@@ -1,0 +1,7 @@
+---
+/** Seen only without scripts, after a form has been sent. */
+import Base from "@/layouts/Base.astro"; import Still from "@/components/Still.astro"; import { ring } from "@/motion/stills"; import { everyLanguage, speak } from "@/copy";
+export const getStaticPaths = everyLanguage;
+const { t, to } = speak(Astro), s = t.contact.sent;
+---
+<Base title={s.title} description={s.description} noindex><section class="open" data-ground="forest"><div class="wrap"><div class="open-say"><h1>{s.h}</h1><p class="lead">{s.p}</p><p class="actions"><a class="btn" href={to("/")}>{s.home}</a></p></div><Still art={ring()} round /></div></section></Base>

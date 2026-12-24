@@ -5,7 +5,7 @@
 import { all, back, C, clamp, deg, draw, ease, fly, lerp, mod, PI, ray, smooth, tint, type Bar, type Eye, type Flight, type Place, type RGB, type Word } from "./bars";
 import type { Dial } from "./dial";
 import { moves } from "./moves";
-import { clock, comb, network, networkOver, networkWords, plan, planOver, planWords, QUESTIONS, steps, stepsOver, tangle, website, websiteWords, wheel } from "./pictures";
+import { clock, comb, network, networkOver, networkWords, plan, planOver, planWords, steps, stepsOver, strike, tangle, website, websiteWords, wheel } from "./pictures";
 import { signs, stage, type Stage } from "./stage";
 
 const LAST = 9, LANDED = 8.94, REST_AFTER = 60_000, SEEN = "afritiq.opening";
@@ -20,7 +20,7 @@ export function story(root: HTMLElement, dial: Dial) {
   let u: Place = { x: 0, y: 0, s: 1 }, R = 1, first = { x: 0, y: 0, r: 1 }, keys: number[] = [], top = 0, shade = { x: 0, y: 0 };
   let S = -1, want = 0, raw = 0, dir = 1, still = 0, time = 0, hung: { a: number; f: number; g: number } | null = null, last = performance.now();
   // the opening, the compass and the clock
-  let born = -1, wave = -9, waveAt = 0, phase = 0, turnV = 0, dusk = 0, asleep = false; const eye_ = { x: 0, y: 0, on: 0 };
+  let born = -1, behind = false, wave = -9, waveAt = 0, phase = 0, turnV = 0, dusk = 0, asleep = false; const eye_ = { x: 0, y: 0, on: 0 };
   // the question to the network
   let q = 0, thought = -1;
 
@@ -52,11 +52,7 @@ export function story(root: HTMLElement, dial: Dial) {
       const n = mod(i + 6, 24), t = T - 0.1 - n * 0.045, d = i * 15 + notch, w = Math.exp(-((((time - wave) * 230 - near(d, waveAt)) / 24) ** 2));
       const b = ray(x, y, r, d, tint(C.emerald, C.ivory, w * 0.85), 1, { phase, grow: 0.11 * Math.min(1, eye_.on) * Math.exp(-((near(d, aim) / 27) ** 2)) + 0.1 * w });
       if (w > 0.01) { b.z = r * 0.32 * w; b.p = 0.55 * w; }
-      if (t < 0.46) {                                                   // it shoots in from beyond the edge of the screen, long, solid and close to the eye
-        const p = clamp(t / 0.46), rest = 1 - back(p, 0.75), long = 1 + 1.1 * (1 - smooth(p / 0.6)), high = 1 - smooth(p / 0.62); b.x += Math.cos(b.a) * rest * far; b.y += Math.sin(b.a) * rest * far;
-        b.q = b.q.map((v, j) => (j % 2 ? v : v * long)); b.z = r * 1.1 * high; b.p = 0.9 * high; b.r = PI * (1 - back(p / 0.9, 0.8)) * 0.5; b.k = clamp(t * 14); b.c = tint(C.emerald, C.ivory, 0.75 * (1 - smooth((t - 0.2) / 0.26)));
-      } else if (t < 1.1 && T < 90) b.c = tint(C.emerald, C.ivory, 0.35 * Math.exp(-(t - 0.46) * 9));
-      return b;
+      return T < 90 ? strike(b, t, r, far) : b;
     });
     if (dusk <= 0) return bars;
     const now = new Date(), face = clock({ x, y }, r, { h: now.getHours(), m: now.getMinutes(), s: now.getSeconds() - 1 + back(now.getMilliseconds() / 220, 1.6) });
@@ -75,7 +71,7 @@ export function story(root: HTMLElement, dial: Dial) {
   const veil = (bars: Bar[], p: number) => { const k = smooth(Math.min(p, 1 - p) * 8); return narrow.matches && k ? bars.map((b) => ({ ...b, k: b.k * (1 - k * smooth((b.y - shade.y + 26) / 34)) })) : bars; };
   const clockwise = (i: number) => mod(i + 6, 24) / 23;
   const s: Stage = stage(sky.querySelector("canvas")!, (z, dt) => {
-    if (!moves()) return false;
+    if (!moves()) return false; if (behind) { paint(z); return false; }
     time += dt; still += dt; follow();
     if (S < 0) S = want; const gap = want - S; if (Math.abs(gap) < 0.0006) S = want; else S += hung ? Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.max(0.95, Math.abs(gap) * 3)) : gap * (1 - Math.exp(-dt * 9.5));
     const home = S < 0.02, swing = needle(dt), T = born < 0 ? 99 : time - born;
@@ -85,7 +81,7 @@ export function story(root: HTMLElement, dial: Dial) {
     return S !== want || swing || T < 2.2 || time - wave < 1.2 || (thought >= 0 && thought < 1) || dusk > 0 || (asleep && home) || still < 0.7;
   }, measure);
   function paint(z: Stage) {
-    const j = Math.min(8, Math.floor(S)), f = S - j, p = clamp(j ? (f - 0.1) / 0.84 : f / 0.94), out = clamp(1 - p * 7), into = clamp(p * 8 - 7), g = thought >= 0 ? thought : 1, Q = QUESTIONS[q], pen = z.pen;
+    const j = Math.min(8, Math.floor(S)), f = S - j, p = clamp(j ? (f - 0.1) / 0.84 : f / 0.94), out = clamp(1 - p * 7), into = clamp(p * 8 - 7), g = thought >= 0 ? thought : 1, Q = q, pen = z.pen;
     const eye = (yaw = 0, tip = 0): Eye => ({ x: u.x, y: u.y, far: u.s * 3.8, yaw: yaw * Math.sin(PI * p), tip: tip * Math.sin(PI * p) }), words: Word[] = [];
     const flight = (A: Bar[], B: Bar[], yaw: number, tip: number, o?: Flight) => draw(pen, veil(fly(A, B, p, u, o), p), eye(yaw, tip), tone);
     dial.land(S >= LANDED);
@@ -133,6 +129,8 @@ export function story(root: HTMLElement, dial: Dial) {
   measure(); S = want = raw = read(); dial.land(!moves() || S >= LANDED);
   let seen = false; try { seen = !!sessionStorage.getItem(SEEN); sessionStorage.setItem(SEEN, "1"); } catch { /* private windows may refuse storage */ }
   if (!seen && S < 0.3) born = 0;
+  // Whoever comes from another page sees the iris first. The opening waits until its blades are open.
+  if (born === 0 && document.documentElement.classList.contains("turning")) { behind = true; addEventListener("turned", () => { behind = false; s.wake(); }, { once: true }); }
   s.wake();
   return {
     /** Puts a question to the network. */ ask(k: number) { q = k; if (S >= 0.7) thought = 0; s.wake(); },

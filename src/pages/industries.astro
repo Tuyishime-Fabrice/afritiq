@@ -1,9 +1,0 @@
----
-import Base from "@/layouts/Base.astro"; import Icon from "@/components/Icon.astro"; import industries from "@/data/industries.json";
----
-<Base title="Industries" description="How AFRITIQ can help in financial services, education, agriculture, healthcare administration, government, NGOs, recruitment and growing enterprises.">
-  <section class="page-hero" data-ground="sand"><div class="wrap"><h1>Sectors where we can help.</h1><p class="lead">For each one: where data and AI tend to earn their keep, and the question we would ask before anything else. These describe what we offer. When we have results to show, we will publish them here with the client's permission.</p>
-    <nav class="jump" aria-label="Sectors">{industries.map((i) => <a class="tag" href={`#${i.id}`}>{i.name}</a>)}</nav></div></section>
-  <div class="wrap industries">{industries.map((i) => <section id={i.id} aria-labelledby={`h-${i.id}`}><Icon name={i.icon} size={72} /><div class="stack"><h2 id={`h-${i.id}`}>{i.name}</h2><p class="lead">{i.summary}</p></div><div class="stack"><ul class="ticks">{i.uses.map((u) => <li>{u}</li>)}</ul><p class="notice"><strong>We would look at first:</strong> {i.first}</p></div></section>)}</div>
-  <section class="band" data-ground="forest"><div class="wrap cols"><h2>Working in a sector that isn't listed?</h2><div class="stack"><p class="lead">The method carries over: start with a decision, check the evidence, build only what helps. Tell us about your work.</p><p><a class="btn" href="/contact/#write">Write to us</a></p></div></div></section>
-</Base>

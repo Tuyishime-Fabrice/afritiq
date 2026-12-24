@@ -1,10 +1,12 @@
 /** The training dial: half of a giant emblem that turns like the dial of a safe. Twelve trainings, two rays each.
     Drag it, flick it, use the arrow keys, the buttons or the list. While it turns its rays tilt; when it clicks they lie flat. */
+import { W } from "@/copy/live";
 import { C, clamp, deg, draw, lerp, mod, rad, smooth, type Bar } from "./bars";
 import { moves, onMoves } from "./moves";
 import { wheel } from "./pictures";
 import { scene } from "./scene";
 import { stage } from "./stage";
+import { worlds } from "./worlds";
 
 const near = (d: number) => d - 360 * Math.round(d / 360), STEP = 30, OFF = 7.5;
 export function dial(root: HTMLElement) {
@@ -14,8 +16,8 @@ export function dial(root: HTMLElement) {
 
   // ---------- the picture beside the dial, and how to take part in it ----------
   const hint = $(".hint"), again = $<HTMLButtonElement>("[data-again]"), pull = $(".pull"), range = $<HTMLInputElement>(".pull input"), days = $<HTMLOutputElement>(".pull output"), steer = $(".steer");
-  const late = (v: number) => { const n = Math.round(v * 10); range.value = String(n); days.value = n ? `${n} ${n > 1 ? "days" : "day"} late` : "on time"; };
-  const world = scene($(".world"), { pull: late, state(s) { again.textContent = s === "plays" ? "Pause" : s === "waits" ? "Go on" : "Play again"; } });
+  const late = (v: number) => { const n = Math.round(v * 10); range.value = String(n); days.value = n ? W.daysLate(n) : W.onTime; };
+  const world = scene($(".world"), worlds(), { pull: late, state(s) { again.textContent = s === "plays" ? W.pause : s === "waits" ? W.goOn : W.again; } });
   again.onclick = () => { if (world.state === "plays") world.pause(true); else if (world.state === "waits") world.pause(false); else { late(0); world.replay(); } };
   range.oninput = () => world.pull(+range.value / 10);
   // steering with buttons and arrow keys: one press is one step, and a button that is held goes on
@@ -23,15 +25,15 @@ export function dial(root: HTMLElement) {
   steer.onclick = (e) => { const w = way(e); if (w) world.steer(...ways[w]); }; steer.onkeydown = (e) => { const w = ways[e.key]; if (w) { e.preventDefault(); world.steer(...w); } };
   steer.onpointerdown = (e) => { const w = way(e); if (!w) return; const on = () => { world.steer(...ways[w]); press = window.setTimeout(on, 110); }; loose(); press = window.setTimeout(on, 300); }; for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, loose);
   /** Shows the picture of training `k` and the controls that belong to it. */
-  function show(k: number, first: boolean) { world.show(k, first); const p = moves() ? world.world.part : undefined; hint.textContent = p?.text ?? ""; pull.hidden = p?.by !== "pull"; steer.hidden = p?.by !== "plane" && p?.by !== "line"; steer.classList.toggle("line", p?.by === "line"); again.hidden = !moves(); root.classList.toggle("calm", !moves()); late(0); }
+  function show(k: number, first: boolean) { world.show(k, first); const p = moves() ? world.world.part : undefined; hint.textContent = p ? W.part[world.world.id as keyof typeof W.part] ?? "" : ""; pull.hidden = p?.by !== "pull"; steer.hidden = p?.by !== "plane" && p?.by !== "line"; steer.classList.toggle("line", p?.by === "line"); again.hidden = !moves(); root.classList.toggle("calm", !moves()); late(0); }
 
   // ---------- choosing ----------
   function click() { if (!ear) return; const o = ear.createOscillator(), g = ear.createGain(), t = ear.currentTime; o.type = "triangle"; o.frequency.setValueAtTime(2100, t); o.frequency.exponentialRampToValueAtTime(420, t + 0.03); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); o.connect(g).connect(ear.destination); o.start(t); o.stop(t + 0.06); }
   function select(k: number) {
     if (k === active) return; const first = active < 0; active = k;
-    names.forEach((b, i) => { b.setAttribute("aria-checked", String(i === k)); b.tabIndex = i === k ? 0 : -1; }); items.forEach((e, i) => e.classList.toggle("on", i === k)); choose.value = String(k); count.textContent = `${k + 1} of 12`; show(k, first); if (first) return;
+    names.forEach((b, i) => { b.setAttribute("aria-checked", String(i === k)); b.tabIndex = i === k ? 0 : -1; }); items.forEach((e, i) => e.classList.toggle("on", i === k)); choose.value = String(k); count.textContent = W.ofTwelve(k + 1); show(k, first); if (first) return;
     click(); try { navigator.vibrate?.(8); } catch { /* some browsers refuse it before the first touch */ }
-    clearTimeout(tell); tell = window.setTimeout(() => { said.textContent = `${k + 1} of 12: ${names[k].textContent}. ${items[k].querySelector(".for")!.textContent}.`; }, 600);
+    clearTimeout(tell); tell = window.setTimeout(() => { said.textContent = `${W.ofTwelve(k + 1)}: ${names[k].textContent}. ${items[k].querySelector(".for")!.textContent}.`; }, 600);
   }
   const go = (k: number) => { goal = k + 12 * Math.round((spot() - k) / 12); s.wake(); }, by = (n: number) => { goal += n; s.wake(); };
 
@@ -73,7 +75,7 @@ export function dial(root: HTMLElement) {
   box.addEventListener("keydown", (e) => { const n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], end = { Home: 0, End: 11 }[e.key]; if (n == null && end == null) return; e.preventDefault(); if (n) by(n); else go(end!); names[mod(goal, 12)].focus({ preventScroll: true }); });
   box.addEventListener("click", (e) => { const b = (e.target as Element).closest<HTMLElement>("[data-k]"); if (b && e.detail === 0) go(+b.dataset.k!); });          // pressed with a key
   $("[data-back]").onclick = () => by(-1); $("[data-next]").onclick = () => by(1); choose.onchange = () => go(+choose.value);
-  $<HTMLButtonElement>("[data-sound]").onclick = (e) => { const b = e.currentTarget as HTMLButtonElement, on = !ear; if (on) { ear = new AudioContext(); click(); } else { void ear!.close(); ear = null; } b.textContent = on ? "Turn sound off" : "Turn sound on"; };
+  $<HTMLButtonElement>("[data-sound]").onclick = (e) => { const b = e.currentTarget as HTMLButtonElement, on = !ear; if (on) { ear = new AudioContext(); click(); } else { void ear!.close(); ear = null; } b.textContent = on ? W.soundOff : W.soundOn; };
   narrow.addEventListener("change", () => { measure(); s.paint(); s.wake(); }); onMoves(() => { show(active, true); s.wake(); });
   root.classList.add("ready"); measure(); select(0); s.wake();
 

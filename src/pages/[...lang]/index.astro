@@ -1,0 +1,60 @@
+---
+import "@/styles/story.css";
+import Base from "@/layouts/Base.astro"; import Dial from "@/components/Dial.astro"; import Still from "@/components/Still.astro"; import EngineConcept from "@/components/EngineConcept.astro"; import Status from "@/components/Status.astro"; import Sectors from "@/components/Sectors.astro"; import Posts from "@/components/Posts.astro"; import LastRay from "@/components/LastRay.astro";
+import { everyLanguage, speak } from "@/copy"; import { W } from "@/copy/live"; import { articles, products } from "@/lib/content"; import { site } from "@/lib/site"; import { QUESTIONS } from "@/motion/pictures"; import { ring, decision, phone, order, stairs } from "@/motion/stills";
+export const getStaticPaths = everyLanguage;
+const { lang, t, to } = speak(Astro), h = t.home, posts = (await articles(lang)).slice(0, 3), [product] = await products(lang), engine = to(`/products/${product.slug}/`);
+/** A word such as "AI-powered" does not break at its hyphen. */
+const whole = (s: string) => s.replace(/\S+-\S+/g, (w) => `<span class="nb">${w}</span>`);
+---
+<Base title={site.name} description={t.common.describe}>
+  <div class="story" data-ground="forest">
+    <div class="sky" aria-hidden="true"><canvas></canvas><div class="signs"></div><div class="seat first"></div><div class="seat"></div></div>
+    <div class="reel"><div class="acts"><div class="cover" aria-hidden="true"></div><div class="pages">
+      <section class="act first"><div class="wrap">
+        <div class="say"><h1 class="display">{t.common.tagline}</h1><p class="lead" set:html={whole(h.lead)} />
+          <p class="actions"><a class="btn" href="#ai-solutions">{h.see}</a><a class="btn line" href="#trainings">{h.find}</a></p></div>
+        <Still art={ring()} round />
+      </div></section>
+      <section class="act" id="ai-solutions" data-mark="1"><div class="wrap">
+        <div class="say"><h2>{h.solutions.h}</h2><p class="lead">{h.solutions.lead}</p>
+          <div class="ask"><div class="asks" role="group" aria-label={h.solutions.ask}>{W.questions.map((q, i) => <button type="button" data-ask aria-pressed={i ? "false" : "true"}>{q.ask}</button>)}</div>
+            <p class="answer" role="status">{W.questions[0].answer}</p><p class="caption muted">{h.solutions.note}</p></div>
+          <p class="foot-line"><a class="go" href={to("/ai-solutions/")}>{h.solutions.go}</a><span class="small muted">{h.solutions.by}</span></p></div>
+        {W.questions.map((q, i) => <Still art={decision(i)} q={i} class={i ? undefined : "on"} label={h.solutions.picture(q.from.join(", ").toLowerCase(), q.to[QUESTIONS[i].choice])} />)}
+      </div></section>
+      <section class="act long" id="ai-websites" data-mark="2"><div class="wrap">
+        <div class="say"><h2>{h.websites.h}</h2><p class="lead">{h.websites.lead}</p>
+          <ul class="ticks">{h.websites.points.map((p) => <li>{p}</li>)}</ul><p class="caption muted">{h.websites.note}</p>
+          <p class="foot-line"><a class="go" href={to("/ai-websites/")}>{h.websites.go}</a><span class="small muted">{h.websites.by}</span></p></div>
+        <Still art={phone()} label={h.websites.picture} />
+      </div></section>
+      <section class="act" id="consultancy" data-mark="3"><div class="wrap">
+        <div class="say"><h2>{h.consultancy.h}</h2><p class="lead">{h.consultancy.lead}</p>
+          <p>{h.consultancy.p}</p>
+          <p class="foot-line"><a class="go" href={to("/consultancy/")}>{h.consultancy.go}</a><span class="small muted">{h.consultancy.by}</span></p></div>
+        <Still art={order()} label={h.consultancy.picture} />
+      </div></section>
+      <section class="act long" id="training" data-mark="4"><div class="wrap">
+        <div class="say"><h2>{h.training.h}</h2><p class="lead">{h.training.lead}</p>
+          <p>{h.training.p}</p>
+          <p class="foot-line"><a class="go" href="#trainings">{h.training.go}</a><span class="small muted">{h.training.by}</span></p></div>
+        <Still art={stairs()} label={h.training.picture} />
+      </div></section>
+    </div></div>
+    <Dial heading={h.dial} /></div>
+  </div>
+
+  <section class="band" data-mark="5"><div class="wrap feature">
+    <div class="stack"><h2>{product.data.name}</h2><Status status={product.data.status} /><p class="lead">{product.data.summary}</p>
+      <ul class="ticks">{h.product.points.map((p) => <li>{p}</li>)}</ul>
+      <p class="actions"><a class="btn" href={engine}>{h.product.read}</a><a class="btn line" href={`${engine}#demo`}>{h.product.pilot}</a></p></div>
+    <EngineConcept />
+  </div></section>
+
+  <section class="band" data-ground="sand"><div class="wrap"><div class="cols"><h2>{h.sectors.h}</h2><div class="stack"><p class="lead">{h.sectors.p}</p><p><a class="go" href={to("/industries/")}>{h.sectors.go}</a></p></div></div><Sectors /></div></section>
+
+  {posts.length > 0 && <section class="band" data-mark="6"><div class="wrap"><div class="head-row"><h2>{h.insights.h}</h2><a class="go" href={to("/insights/")}>{h.insights.go}</a></div><Posts posts={posts} /></div></section>}
+  <LastRay {...h.last} />
+</Base>
+<script>import "@/motion/home";</script>

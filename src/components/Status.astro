@@ -1,5 +1,6 @@
 ---
-import { STATUS } from "@/content.config";
-const { status } = Astro.props as { status: keyof typeof STATUS };
+/** How far a product is: in development, in pilot or launched. */
+import { speak } from "@/copy"; import type { STATUS } from "@/content.config";
+const { status } = Astro.props as { status: (typeof STATUS)[number] };
 ---
-<span class:list={["tag", { development: "dev", pilot: "pilot", launched: "live" }[status]]}>{STATUS[status]}</span>
+<span class:list={["tag", { development: "dev", pilot: "pilot", launched: "live" }[status]]}>{speak(Astro).t.common.status[status].name}</span>

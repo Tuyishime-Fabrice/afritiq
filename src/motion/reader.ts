@@ -1,4 +1,5 @@
 /** On every page: the small emblem in the corner and the icon in the browser tab gain rays for every step down the page. Also the switch for movement. */
+import { W } from "@/copy/live";
 import { moves, onMoves, setMoves } from "./moves";
 
 /** The twelve rays of the icon, exactly as in public/favicon.svg. The first points to three o'clock, the others follow clockwise. */
@@ -21,4 +22,4 @@ if (reader) {
   addEventListener("scroll", () => { frame ||= requestAnimationFrame(read); }, { passive: true }); addEventListener("resize", () => { frame ||= requestAnimationFrame(read); }); read();
   const wheel = document.querySelector(".wheel"); if (wheel) new IntersectionObserver(([e]) => reader.classList.toggle("aside", e.isIntersecting)).observe(wheel);          // on a phone the wheel is under the thumb
 }
-document.querySelectorAll<HTMLButtonElement>("[data-moves]").forEach((b) => { const say = () => { b.textContent = moves() ? "Turn movement off" : "Turn movement on"; }; b.hidden = false; b.onclick = () => setMoves(!moves()); onMoves(say); say(); });
+document.querySelectorAll<HTMLButtonElement>("[data-moves]").forEach((b) => { const say = () => { b.textContent = moves() ? W.movesOff : W.movesOn; }; b.hidden = false; b.onclick = () => setMoves(!moves()); onMoves(say); say(); });

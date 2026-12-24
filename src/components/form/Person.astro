@@ -1,0 +1,9 @@
+---
+import { speak } from "@/copy";
+interface Props { id: string; org?: "required" | "optional" }
+const { id, org = "optional" } = Astro.props, { t } = speak(Astro), p = t.forms.person;
+---
+<div class="pair"><div class="field"><label for={`${id}-name`}>{p.name}</label><input id={`${id}-name`} name="name" autocomplete="name" required minlength="2" data-msg={p.nameSay} /></div>
+<div class="field"><label for={`${id}-email`}>{p.email}</label><input id={`${id}-email`} name="email" type="email" autocomplete="email" required data-msg={p.emailSay} /></div></div>
+<div class="pair"><div class="field"><label for={`${id}-org`}>{p.org} <span class="muted" data-org-optional hidden={org === "required"}>{t.forms.optional}</span></label><input id={`${id}-org`} name="organization" autocomplete="organization" required={org === "required"} data-msg={p.orgSay} /></div>
+<div class="field"><label for={`${id}-country`}>{p.country} <span class="muted">{t.forms.optional}</span></label><input id={`${id}-country`} name="country" autocomplete="country-name" /></div></div>

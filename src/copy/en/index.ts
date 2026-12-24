@@ -1,0 +1,3 @@
+import { about } from "./about"; import { common } from "./common"; import { consultancy } from "./consultancy"; import { contact, legal, missing } from "./contact"; import { forms } from "./forms"; import { home } from "./home";
+import { industries } from "./industries"; import { insights } from "./insights"; import { products } from "./products"; import { solutions } from "./solutions"; import { training } from "./training"; import { ask, websites } from "./websites";
+export const en = { about, ask, common, consultancy, contact, forms, home, industries, insights, legal, missing, products, solutions, training, websites };

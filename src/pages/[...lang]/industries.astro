@@ -1,0 +1,15 @@
+---
+import "@/styles/industries.css"; import Base from "@/layouts/Base.astro"; import LastRay from "@/components/LastRay.astro"; import { sector } from "@/motion/stills"; import { everyLanguage, speak } from "@/copy";
+export const getStaticPaths = everyLanguage;
+const { t } = speak(Astro), c = t.industries;
+---
+<Base title={c.title} description={c.description}>
+  <section class="page-hero" data-ground="sand"><div class="wrap"><h1>{c.h}</h1><p class="lead">{c.lead}</p></div></section>
+  <div class="wrap reading">
+    <div class="index" data-index><canvas aria-hidden="true"></canvas><div class="index-pic"></div><nav aria-label={c.jump}><ul>{c.items.map((i, k) => <li><a href={`#${i.id}`}><svg class="still" viewBox="-100 -100 200 200" aria-hidden="true" set:html={sector(k)} /><span>{i.name}</span></a></li>)}</ul></nav></div>
+    <div>{c.items.map((i, k) => <section id={i.id} aria-labelledby={`h-${i.id}`}><svg class="still" viewBox="-100 -100 200 200" aria-hidden="true" set:html={sector(k)} /><h2 id={`h-${i.id}`}>{i.name}</h2><p class="lead">{i.summary}</p>
+      <h3>{c.uses}</h3><ul class="ticks">{i.uses.map((u) => <li>{u}</li>)}</ul><h3>{c.first}</h3><p>{i.first}</p></section>)}</div>
+  </div>
+  <LastRay {...c.last} />
+</Base>
+<script>import "@/motion/sectorindex";</script>

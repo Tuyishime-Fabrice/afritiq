@@ -1,0 +1,18 @@
+---
+import "@/styles/about.css"; import Base from "@/layouts/Base.astro"; import Still from "@/components/Still.astro"; import LastRay from "@/components/LastRay.astro"; import { threeParts } from "@/motion/stills"; import { everyLanguage, speak } from "@/copy";
+export const getStaticPaths = everyLanguage;
+const { t, to } = speak(Astro), a = t.about;
+---
+<Base title={a.title} description={a.description} image="/og/default.png">
+  <section class="page-hero"><div class="wrap"><h1>{a.h}</h1><div class="two-texts"><p class="lead">{a.lead[0]}</p><p>{a.lead[1]}</p></div></div></section>
+  <section class="band" data-ground="forest" data-divisions><div class="wrap divisions"><div><h2>{a.divisions.h}</h2><p class="lead">{a.divisions.p}</p>
+      <ul>{a.divisions.items.map((d) => <li data-part><h3>{d.name}</h3><p>{d.does}</p><p class="small">{d.links.map(([href, name]) => <a href={to(href)}>{name}</a>)}</p></li>)}</ul></div>
+    <div class="parts"><canvas aria-hidden="true"></canvas><Still art={threeParts()} round /></div></div></section>
+  <section class="band"><div class="wrap statements"><div><h2>{a.vision.h}</h2><p>{a.vision.p}</p></div><div><h2>{a.mission.h}</h2><p>{a.mission.p}</p></div></div></section>
+  <section class="band" data-ground="sand"><div class="wrap aside-head"><h2>{a.values.h}</h2><dl class="lines">{a.values.items.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl></div></section>
+  <section class="band"><div class="wrap two-columns">{[a.new, a.belief].map((s) => <div><h2>{s.h}</h2>{s.p.map((p) => <p>{p}</p>)}</div>)}</div></section>
+  <section class="band" data-ground="forest"><div class="wrap"><h2 class="wide-head">{a.words.h}</h2><ul class="wordlist">{a.words.list.map(([word, language, code]) => <li><span lang={code}>{word}</span><small>{language}</small></li>)}</ul><div class="two-texts">{a.words.p.map((p) => <p>{p}</p>)}</div></div></section>
+  <section class="band"><div class="wrap aside-head"><div><h2>{a.practice.h}</h2><p class="lead">{a.practice.p}</p></div><ul class="ticks big">{a.practice.items.map((p) => <li>{p}</li>)}</ul></div></section>
+  <LastRay h={a.last.h} p={a.last.p}><a href={to("/contact/?type=partnership#write")}>{a.last.partner}</a></LastRay>
+</Base>
+<script>import "@/motion/divisionring";</script>

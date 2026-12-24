@@ -1,0 +1,13 @@
+---
+import Base from "@/layouts/Base.astro"; import Posts from "@/components/Posts.astro"; import { Image } from "astro:assets"; import { render } from "astro:content"; import { site, fmtDate, isoDay, readingMinutes } from "@/lib/site"; import { articles } from "@/lib/content"; import { everyEntry, speak } from "@/copy"; import { languages } from "@/copy/languages.mjs";
+export const getStaticPaths = () => everyEntry(articles, (p, all) => { const i = all.indexOf(p); return { p, next: [1, 2, 3].map((n) => all[(i + n) % all.length]).filter((o, k, l) => o !== p && l.indexOf(o) === k) }; });
+const { p, next } = Astro.props, { lang, t, to } = speak(Astro), { Content } = await render(p), d = p.data, c = t.insights;
+const written: string[] = []; for (const l of languages) if ((await articles(l)).some((o) => o.slug === p.slug)) written.push(l);
+const schema = [{ "@context": "https://schema.org", "@type": "Article", headline: d.title, description: d.summary, inLanguage: lang, datePublished: d.date.toISOString(), ...(d.picture ? { image: new URL(d.picture.src, Astro.site).href } : {}), author: { "@type": "Organization", name: site.name, url: site.url }, publisher: { "@type": "Organization", name: site.name } }];
+---
+<Base title={d.title} description={d.summary} type="article" schema={schema} written={written}>
+  <article><header class="page-hero slim"><div class="wrap article-head"><nav class="crumb small" aria-label={t.common.crumb}><a href={to("/insights/")}>{c.title}</a><span aria-hidden="true">/</span><span>{c.topics[d.topic]}</span></nav><h1>{d.title}</h1><p class="lead">{d.summary}</p><p class="small muted"><time datetime={isoDay(d.date)}>{fmtDate(d.date, lang)}</time>, {c.minutes(readingMinutes(p.body ?? ""))}</p></div></header>
+    {d.picture && <figure class="wrap article-pic"><Image src={d.picture} alt={d.pictureText} widths={[480, 960, 1600]} sizes="(max-width:80rem) 95vw, 76rem" loading="eager" />{d.pictureMade && <figcaption class="caption muted">{c.made}</figcaption>}</figure>}
+    <div class="wrap narrow prose"><Content /></div></article>
+  {next.length > 0 && <section class="band" data-ground="sand"><div class="wrap"><h2 class="gap-below">{c.next}</h2><Posts posts={next} /></div></section>}
+</Base>

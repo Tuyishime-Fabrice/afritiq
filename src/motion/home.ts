@@ -1,7 +1,7 @@
 /** Starts Home: the dial, the story above it, the questions to the network, and the heavy bar that follows the story along the names in the header. */
+import { W } from "@/copy/live";
 import { dial } from "./dial";
 import { onMoves } from "./moves";
-import { QUESTIONS } from "./pictures";
 import { story } from "./story";
 
 const root = document.documentElement, home = document.querySelector<HTMLElement>(".story")!, names = [...document.querySelectorAll<HTMLElement>(".top .bar a")], rail = document.querySelector<HTMLElement>(".top .bar i"); let mark = 0;
@@ -15,4 +15,4 @@ const find = () => { due = 0; const now = Number(parts.filter((p) => p.getBoundi
 addEventListener("scroll", soon, { passive: true }); addEventListener("resize", soon); find();
 
 const asks = [...home.querySelectorAll<HTMLButtonElement>("[data-ask]")], answer = home.querySelector<HTMLElement>(".answer")!, stills = [...home.querySelectorAll<HTMLElement>(".still[data-q]")];
-asks.forEach((b, k) => { b.onclick = () => { asks.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); answer.textContent = QUESTIONS[k].answer; stills.forEach((s, i) => s.classList.toggle("on", i === k)); film.ask(k); }; });
+asks.forEach((b, k) => { b.onclick = () => { asks.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); answer.textContent = W.questions[k].answer; stills.forEach((s, i) => s.classList.toggle("on", i === k)); film.ask(k); }; });

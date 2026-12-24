@@ -1,0 +1,5 @@
+---
+import { speak } from "@/copy";
+const { t, to } = speak(Astro);
+---
+<label class="choice small"><input type="checkbox" name="consent" value="yes" required /><span>{t.forms.consent} <a href={to("/privacy/")}>{t.forms.how}</a></span></label>

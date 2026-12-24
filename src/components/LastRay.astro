@@ -1,0 +1,13 @@
+---
+/** The end of every main page: a sentence, the button "Start a conversation", and the emblem that waits for its last ray. */
+import "@/styles/last.css"; import Still from "./Still.astro"; import { waiting } from "@/motion/stills"; import { speak } from "@/copy"; import { site } from "@/lib/site";
+interface Props { h: string; p: string; href?: string }
+const { t, to } = speak(Astro), { h, p, href = "/contact/" } = Astro.props;
+---
+<section class="last" data-last data-ground="forest"><canvas aria-hidden="true"></canvas><div class="wrap">
+  <div class="last-say"><h2>{h}</h2><p class="lead">{p}</p></div>
+  <p class="last-go"><a class="btn" href={to(href)} data-ray>{t.common.start}</a></p>
+  <p class="last-more small muted">{t.common.write} <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><slot /></p>
+  <div class="last-ring"><Still art={waiting(12)} round class="wide" /><Still art={waiting(18)} round class="slim" /></div>
+</div></section>
+<script>import "@/motion/lastray";</script>

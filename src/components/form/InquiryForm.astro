@@ -1,0 +1,33 @@
+---
+/** One form for every simple inquiry. Pass `type` to fix the subject, or leave it out to let the visitor choose. */
+import Hidden from "./Hidden.astro"; import Person from "./Person.astro"; import Consent from "./Consent.astro"; import { speak } from "@/copy"; import { products, trainings } from "@/lib/content";
+interface Props { type?: "general" | "training" | "demo" | "partnership"; subject?: string; id?: string }
+const { type, subject, id = "f" } = Astro.props, { lang, t, to } = speak(Astro), f = t.forms;
+const offers = await products(lang), courses = await trainings(lang), show = (k: string) => !type || type === k;
+---
+<form class="form" action="/api/inquiry/" method="post" data-inquiry data-chooser={!type || undefined} novalidate>
+  <Hidden type={type} />
+  {!type && <div class="field"><label for={`${id}-type`}>{f.about}</label><select id={`${id}-type`} name="type">{(["general", "website", "consultancy", "training", "demo", "partnership"] as const).map((k) => <option value={k}>{f.types[k]}</option>)}</select></div>}
+  {!type && <div class="notice" data-for="consultancy" hidden><p><strong>{f.consult.p}</strong> {f.consult.rest}</p><p><a class="go" href={to("/consultancy/#inquiry")}>{f.consult.open}</a></p></div>}
+  {!type && <div class="notice" data-for="website" hidden><p><strong>{f.site.p}</strong> {f.site.rest}</p><p><a class="go" href={to("/ai-websites/#request")}>{f.site.open}</a></p></div>}
+  <div class="stack form-body" data-for="general training demo partnership"><Person id={id} org={type === "partnership" ? "required" : "optional"} />
+    {show("training") && <div data-for="training" hidden={!type} class="pair">
+      {type === "training" && subject ? <input type="hidden" name="training" value={subject} /> : <div class="field"><label for={`${id}-training`}>{f.training.which}</label><select id={`${id}-training`} name="training"><option value="">{f.training.unsure}</option>{courses.map((c) => <option>{c.data.name}</option>)}<option>{f.training.team}</option></select></div>}
+      <div class="field"><label for={`${id}-learners`}>{f.training.learners}</label><select id={`${id}-learners`} name="learners">{f.training.count.map((o) => <option>{o}</option>)}</select></div>
+      <div class="field"><label for={`${id}-format`}>{f.training.format}</label><select id={`${id}-format`} name="format">{f.training.formats.map((o) => <option>{o}</option>)}</select></div></div>}
+    {show("demo") && (type === "demo" && subject ? <input type="hidden" name="product" value={subject} /> : <div data-for="demo" hidden class="field"><label for={`${id}-prod`}>{f.demo.product}</label><select id={`${id}-prod`} name="product">{offers.map((p) => <option>{p.data.name}</option>)}</select></div>)}
+    {show("partnership") && <div data-for="partnership" hidden={!type} class="field"><label for={`${id}-kind`}>{f.partner.kind}</label><select id={`${id}-kind`} name="partnerKind">{f.partner.kinds.map((o) => <option>{o}</option>)}</select></div>}
+    <div class="field"><label for={`${id}-msg`}>{f.message} <span class="muted" data-optional hidden={!(type === "training" || type === "demo")}>{f.optional}</span></label><textarea id={`${id}-msg`} name="message" rows="6" required={!type || type === "general" || type === "partnership"} data-msg={f.messageSay}></textarea></div>
+    <Consent /><div class="form-status" role="status"></div><p><button class="btn">{f.send}</button></p></div>
+</form>
+{!type && <script>
+  document.querySelectorAll<HTMLFormElement>("form[data-chooser]").forEach((f) => {
+    const sel = f.elements.namedItem("type") as HTMLSelectElement, ask = new URLSearchParams(location.search), want = ask.get("type"), which = ask.get("training"), course = f.elements.namedItem("training") as HTMLSelectElement;
+    if (want && [...sel.options].some((o) => o.value === want)) sel.value = want;
+    if (which && [...course.options].some((o) => o.value === which)) course.value = which;
+    const sync = () => { f.querySelectorAll<HTMLElement>("[data-for]").forEach((el) => { const on = el.dataset.for!.split(" ").includes(sel.value); el.hidden = !on; el.querySelectorAll<HTMLInputElement>("input,select,textarea").forEach((i) => (i.disabled = !on || Boolean(i.closest("[hidden]")))); }); const msg = f.elements.namedItem("message") as HTMLTextAreaElement;
+      msg.required = ["general", "partnership"].includes(sel.value); f.querySelector<HTMLElement>("[data-optional]")!.hidden = msg.required;
+      const org = f.elements.namedItem("organization") as HTMLInputElement; org.required = sel.value === "partnership"; f.querySelector<HTMLElement>("[data-org-optional]")!.hidden = org.required; };
+    sel.addEventListener("change", sync); sync();
+  });
+</script>}

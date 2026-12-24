@@ -1,4 +1,16 @@
 ---
-import Base from "@/layouts/Base.astro"; import { nav } from "@/lib/site";
+/** Page not found. A robot arm looks for it. */
+import Base from "@/layouts/Base.astro"; import Still from "@/components/Still.astro"; import { missing } from "@/motion/stills"; import { speak } from "@/copy"; import { articles, legalPages, products, trainings } from "@/lib/content";
+const { lang, t, to } = speak(Astro), m = t.missing, main = [["/", t.common.home.replace(/^\S+ (.)/, (_, c) => c.toUpperCase())], ...t.common.nav, ["/contact/", m.contact]].map(([path, name]) => ({ path: to(path), name }));
+const pages = [...main.slice(1), { path: to("/industries/"), name: t.industries.title }, ...(await trainings(lang)).map((e) => ({ path: to(`/training/${e.slug}/`), name: e.data.name })), ...(await products(lang)).map((e) => ({ path: to(`/products/${e.slug}/`), name: e.data.name })), ...(await articles(lang)).map((e) => ({ path: to(`/insights/${e.slug}/`), name: e.data.title })), ...(await legalPages(lang)).map((e) => ({ path: to(`/${e.slug}/`), name: e.data.title }))];
 ---
-<Base title="Page not found" description="This page does not exist." noindex><section class="page-hero"><div class="wrap"><h1>There is no page here.</h1><p class="lead">The address may have changed, or the link may be incomplete. One of these might be what you were after.</p><ul class="plain narrow-list">{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}<li><a href="/contact/">Contact</a></li></ul></div></section></Base>
+<Base title={m.title} description={m.description} noindex>
+  <section class="open gone" data-ground="forest"><div class="wrap">
+    <div class="open-say"><h1>{m.h}</h1><p class="lead">{m.lead}</p>
+      <p data-near hidden>{m.found}: <a href={main[0].path}>{main[0].name}</a></p>
+      <nav aria-labelledby="start-again"><h2 id="start-again" class="small">{m.all}</h2><ul>{main.map((p) => <li><a href={p.path} data-page>{p.name}</a></li>)}</ul></nav></div>
+    <div class="gone-pic" data-missing><canvas aria-hidden="true"></canvas><div class="signs" aria-hidden="true"></div><Still art={missing(main.map((p) => p.name))} /></div>
+  </div></section>
+  <script type="application/json" is:inline data-pages set:html={JSON.stringify(pages).replace(/</g, "\\u003c")} />
+</Base>
+<script>import "@/motion/missing";</script>

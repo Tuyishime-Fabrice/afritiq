@@ -1,5 +1,6 @@
 /** Makes every form with data-inquiry send in place, with field-level errors. Without JavaScript the same forms post normally. */
-const said: Record<string, string> = { valueMissing: "Fill in this field.", typeMismatch: "Enter an email address like name@company.com.", tooShort: "Add a little more detail." };
+import { W } from "@/copy/live";
+const said: Record<string, string> = W.said;
 function mark(el: HTMLElement, msg: string) {
   const inputs = el.matches("fieldset") ? [] : [el as HTMLInputElement], box = el.closest<HTMLElement>(".field, .choice, fieldset") ?? el.parentElement!;
   let e = box.querySelector<HTMLElement>(":scope > .err");
@@ -13,7 +14,7 @@ export function check(scope: ParentNode): HTMLElement | null {
   scope.querySelectorAll<HTMLInputElement>("input,select,textarea").forEach((i) => {
     if (i.closest("[hidden]") || i.disabled || i.type === "hidden" || i.closest("fieldset[data-min]")) return;
     const v = i.validity, k = Object.keys(said).find((n) => v[n as keyof ValidityState]), short = i.minLength > 0 && i.value.trim().length < i.minLength && i.required;
-    const msg = i.type === "checkbox" && v.valueMissing ? i.dataset.msg || "Tick the box so we may use these details to reply to you." : k ? i.dataset.msg || said[k] : short ? i.dataset.msg || said.tooShort : "";
+    const msg = i.type === "checkbox" && v.valueMissing ? i.dataset.msg || W.tick : k ? i.dataset.msg || said[k] : short ? i.dataset.msg || said.tooShort : "";
     mark(i, msg); if (msg) first ??= i;
   });
   return first;
@@ -24,19 +25,19 @@ document.querySelectorAll<HTMLFormElement>("form[data-inquiry]").forEach((form) 
   form.addEventListener("input", (e) => { const t = e.target as HTMLElement; if (t.getAttribute("aria-invalid")) mark(t, ""); const f = t.closest<HTMLElement>("fieldset[data-min]"); if (f) mark(f, ""); });
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); const bad = check(form); if (bad) { bad.focus(); return; }
-    const btn = form.querySelector<HTMLButtonElement>("button:not([type=button])")!, label = btn.textContent; btn.setAttribute("aria-busy", "true"); btn.textContent = "Sending"; status.className = "form-status"; status.textContent = "";
+    const btn = form.querySelector<HTMLButtonElement>("button:not([type=button])")!, label = btn.textContent; btn.setAttribute("aria-busy", "true"); btn.textContent = W.sending; status.className = "form-status"; status.textContent = "";
     try {
       const r = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } }), j = await r.json();
       if (j.ok) {
         form.dispatchEvent(new CustomEvent("sent", { detail: j })); const news = form.classList.contains("news"), box = document.createElement("div"); box.className = "sent"; box.tabIndex = -1;
-        const h = document.createElement(news ? "p" : "h2"), p = document.createElement("p"); h.textContent = news ? "You're on the list." : "Your message has been sent."; box.append(h);
-        if (!news) { p.textContent = `Your reference is ${j.ref}. We will reply to the email address you gave.`; box.append(p); }
+        const h = document.createElement(news ? "p" : "h2"), p = document.createElement("p"); h.textContent = news ? W.listed : W.sent; box.append(h);
+        if (!news) { p.textContent = W.reference(j.ref); box.append(p); }
         form.replaceWith(box); box.focus(); return;
       }
       let first: HTMLElement | null = null;
       for (const [k, m] of Object.entries((j.errors ?? {}) as Record<string, string>)) { const el = form.querySelector<HTMLElement>(`[name="${k}"]`); if (el) { mark(el, m); first ??= el; } }
-      status.className = "form-status notice error"; status.textContent = j.message ?? "Something went wrong. Please try again."; (first as HTMLElement | null)?.focus();
-    } catch { status.className = "form-status notice error"; status.textContent = "We could not reach the server. Check your connection and try again. What you typed is still here."; }
+      status.className = "form-status notice error"; status.textContent = j.message ?? W.wrong; (first as HTMLElement | null)?.focus();
+    } catch { status.className = "form-status notice error"; status.textContent = W.offline; }
     btn.removeAttribute("aria-busy"); btn.textContent = label;
   });
 });

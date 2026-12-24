@@ -1,0 +1,4 @@
+/* Eight sectors, three bars each. */
+.sectors{position:relative;isolation:isolate;list-style:none;padding:0;margin:var(--s7) 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s7) var(--s6)} .sectors canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.sectors a{display:grid;gap:1.1rem;align-content:start;height:100%;color:var(--heading);text-decoration:none;font:600 1.0625rem/1.3 var(--font-display);letter-spacing:-.01em} .sectors a:hover span{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.2em} .sectors .still{width:clamp(5rem,9vw,7.5rem)} .live .sectors .still{visibility:hidden}
+@media(max-width:52rem){.sectors{grid-template-columns:1fr 1fr;gap:var(--s6) var(--s5)}} @media(max-width:26rem){.sectors a{font-size:.95rem}}

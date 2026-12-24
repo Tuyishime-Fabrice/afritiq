@@ -13,7 +13,7 @@ collections:
   - name: insights
     label: Insights
     label_singular: Article
-    folder: src/content/insights
+    folder: src/content/insights/en
     create: true
     slug: "{{slug}}"
     summary: "{{title}} ({{topic}})"
@@ -23,12 +23,15 @@ collections:
       - { name: topic, label: Topic, widget: select, options: [Artificial intelligence, Machine learning, Data science, Data analytics, Business intelligence, African technology innovation, Digital transformation] }
       - { name: date, label: Date, widget: datetime, format: YYYY-MM-DD, time_format: false }
       - { name: featured, label: Show first on the Insights page, widget: boolean, default: false, required: false }
+      - { name: picture, label: Picture, widget: image, required: false, media_folder: "", public_folder: "", hint: "Wide, at least 1600 pixels. No people or places that readers could take for ours." }
+      - { name: pictureText, label: What the picture shows, widget: string, required: false, hint: "Read aloud to people who do not see the picture." }
+      - { name: pictureMade, label: The picture was made with AI, widget: boolean, default: true, required: false }
       - { name: draft, label: Draft (keep off the site), widget: boolean, default: true, required: false }
       - { name: body, label: Article, widget: markdown }
   - name: products
     label: Products
     label_singular: Product
-    folder: src/content/products
+    folder: src/content/products/en
     create: true
     summary: "{{name}} ({{status}})"
     identifier_field: name
@@ -49,7 +52,7 @@ collections:
   - name: trainings
     label: Trainings
     label_singular: Training
-    folder: src/content/trainings
+    folder: src/content/trainings/en
     create: false        # the emblem has 24 rays and each of the twelve trainings has two of them
     delete: false
     summary: "{{order}}. {{name}}"
@@ -58,9 +61,14 @@ collections:
       - { name: order, label: Place on the dial (1 to 12), widget: number, value_type: int, min: 1, max: 12, hint: "Every number once." }
       - { name: name, label: Name, widget: string }
       - { name: fullName, label: Full name on its own page, widget: string, required: false }
+      - { name: short, label: Short name for the board, widget: string, pattern: ['^.{1,28}$', "At most 28 letters"] }
       - { name: audience, label: For whom, widget: string, hint: "Starts with a capital, no full stop. The page puts the word For in front of it." }
       - { name: audienceConfirmed, label: The audience is confirmed, widget: boolean, default: false }
       - { name: summary, label: Summary, widget: text, hint: "One sentence. Also used by search engines." }
+      - { name: fields, label: Fields of work for the filter, widget: select, multiple: true, min: 1, options: [{ label: Running a business, value: business }, { label: Projects and NGOs, value: projects }, { label: Data and reports, value: data }, { label: Teaching and research, value: teaching }, { label: Marketing and content, value: media }, { label: Technology, value: tech }] }
+      - { name: outcomes, label: What people will be able to do, widget: list, field: { name: item, label: Outcome, widget: string } }
+      - { name: topics, label: Topics, widget: list, field: { name: item, label: Topic, widget: string } }
+      - { name: contentConfirmed, label: Outcomes and topics are confirmed, widget: boolean, default: false, hint: "While this is off, the page marks them as a draft." }
       - { name: format, label: Format, widget: string, hint: "For example: Online, in person or both" }
       - { name: length, label: Length, widget: string }
       - { name: fee, label: Fee, widget: string, hint: "For example: RWF 250,000" }
@@ -90,12 +98,10 @@ collections:
         file: src/data/site.json
         fields:
           - { name: name, label: Company name, widget: string }
-          - { name: tagline, label: Tagline, widget: string }
-          - { name: metaDescription, label: Search engine description, widget: text }
           - { name: url, label: Website address, widget: string }
           - { name: academyUrl, label: Academy address, widget: string }
           - { name: contact, label: Contact details, widget: object, fields: [{ name: email, label: Email, widget: string }, { name: phone, label: Phone, widget: string }, { name: address, label: Address, widget: string }, { name: hours, label: Office hours, widget: string }, { name: registration, label: Registration number, widget: string }] }
-          - { name: departments, label: Departments, widget: list, fields: [{ name: label, label: Name, widget: string }, { name: email, label: Email, widget: string }, { name: type, label: Form subject, widget: select, options: [general, consultancy, training, demo, partnership] }] }
+          - { name: departments, label: Departments, widget: list, fields: [{ name: type, label: Subject of the form, widget: select, options: [general, website, consultancy, training, demo, partnership] }, { name: email, label: Email, widget: string }] }
           - { name: contactDetailsConfirmed, label: All contact details are confirmed, widget: boolean, default: false }
-          - { name: replyTime, label: "Reply time, for example: within two working days", widget: string, required: false }
+          - { name: replyWithinWorkingDays, label: "We reply within this many working days (0 says nothing about it)", widget: number, value_type: int, min: 0, max: 20, default: 0 }
           - { name: social, label: Social links, widget: object, fields: [{ name: LinkedIn, label: LinkedIn, widget: string, required: false }, { name: Instagram, label: Instagram, widget: string, required: false }, { name: Facebook, label: Facebook, widget: string, required: false }, { name: X, label: X, widget: string, required: false }, { name: YouTube, label: YouTube, widget: string, required: false }] }
