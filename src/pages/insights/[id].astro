@@ -1,0 +1,11 @@
+---
+import Base from "@/layouts/Base.astro"; import { getCollection, render } from "astro:content"; import { site, fmtDate, readingMinutes } from "@/lib/site";
+export async function getStaticPaths() { const all = (await getCollection("insights", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date); return all.map((p, i) => ({ params: { id: p.id }, props: { p, next: [all[(i + 1) % all.length], all[(i + 2) % all.length]] } })); }
+const { p, next } = Astro.props, { Content } = await render(p), d = p.data;
+const schema = [{ "@context": "https://schema.org", "@type": "Article", headline: d.title, description: d.summary, datePublished: d.date.toISOString(), author: { "@type": "Organization", name: site.name }, publisher: { "@type": "Organization", name: site.name } }];
+---
+<Base title={d.title} description={d.summary} type="article" schema={schema}>
+  <article><header class="page-hero slim"><div class="wrap narrow"><nav class="crumb small" aria-label="Breadcrumb"><a href="/insights/">Insights</a><span aria-hidden="true">/</span><span>{d.topic}</span></nav><h1>{d.title}</h1><p class="lead">{d.summary}</p><p class="small muted"><time datetime={d.date.toISOString().slice(0, 10)}>{fmtDate(d.date)}</time>, {readingMinutes(p.body ?? "")} minute read</p></div></header>
+    <div class="wrap narrow prose"><Content /></div></article>
+  <section class="band" data-ground="sand"><div class="wrap"><h2 class="gap-below">Read next</h2><ul class="posts">{next.map((n) => <li><a href={`/insights/${n.id}/`}><span class="small muted">{n.data.topic}</span><h3>{n.data.title}</h3><p>{n.data.summary}</p></a></li>)}</ul></div></section>
+</Base>

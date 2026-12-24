@@ -1,0 +1,33 @@
+---
+import Person from "./Person.astro"; import Consent from "./Consent.astro"; import { getCollection } from "astro:content"; import { TYPES } from "@/lib/inquiry";
+/** One form for every simple inquiry. Pass `type` to fix the subject, or leave it out to let the visitor choose. */
+interface Props { type?: "general" | "training" | "demo" | "partnership"; subject?: string; id?: string }
+const { type, subject, id = "f" } = Astro.props;
+const products = await getCollection("products"), programmes = (await getCollection("programmes")).sort((a, b) => a.data.order - b.data.order);
+const show = (t: string) => !type || type === t;
+---
+<form class="form" action="/api/inquiry/" method="post" data-inquiry data-chooser={!type || undefined} novalidate>
+  <input type="hidden" name="startedAt" /><div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  {type ? <input type="hidden" name="type" value={type} /> :
+    <div class="field"><label for={`${id}-type`}>What is your message about?</label><select id={`${id}-type`} name="type">{(["general", "consultancy", "training", "demo", "partnership"] as const).map((t) => <option value={t}>{TYPES[t]}</option>)}</select></div>}
+  {!type && <div class="notice" data-for="consultancy" hidden><p><strong>Our consultation form asks a few more questions,</strong> so the first conversation starts from your problem and not from our brochure.</p><p><a class="go" href="/advisory/#inquiry">Open the consultation form</a></p></div>}
+  <div class="stack form-body" data-for="general training demo partnership"><Person id={id} org={type === "partnership" ? "required" : "optional"} />
+    {show("training") && <div data-for="training" hidden={!type} class="pair">
+      {type === "training" && subject ? <input type="hidden" name="programme" value={subject} /> : <div class="field"><label for={`${id}-prog`}>Programme</label><select id={`${id}-prog`} name="programme"><option value="">Not sure yet</option>{programmes.map((p) => <option>{p.data.title}</option>)}<option>Training for our whole team</option></select></div>}
+      <div class="field"><label for={`${id}-learners`}>Number of learners</label><select id={`${id}-learners`} name="learners"><option>Just me</option><option>2 to 10</option><option>11 to 30</option><option>More than 30</option></select></div>
+      <div class="field"><label for={`${id}-format`}>Preferred format</label><select id={`${id}-format`} name="format"><option>No preference</option><option>Online</option><option>In person</option><option>Hybrid</option></select></div></div>}
+    {show("demo") && (type === "demo" && subject ? <input type="hidden" name="product" value={subject} /> : <div data-for="demo" hidden class="field"><label for={`${id}-prod`}>Product</label><select id={`${id}-prod`} name="product">{products.map((p) => <option>{p.data.name}</option>)}</select></div>)}
+    {show("partnership") && <div data-for="partnership" hidden={!type} class="field"><label for={`${id}-kind`}>Kind of partnership</label><select id={`${id}-kind`} name="partnerKind"><option>Technology or product</option><option>Research or university</option><option>Training delivery</option><option>Public sector or development programme</option><option>Investment</option><option>Something else</option></select></div>}
+    <div class="field"><label for={`${id}-msg`}>Message <span class="muted" data-optional hidden={!(type === "training" || type === "demo")}>(optional)</span></label><textarea id={`${id}-msg`} name="message" rows="6" required={!type || type === "general" || type === "partnership"} data-msg="Write a short message."></textarea></div>
+    <Consent /><div class="form-status" role="status"></div><p><button class="btn">Send message</button></p></div>
+</form>
+{!type && <script>
+  document.querySelectorAll<HTMLFormElement>("form[data-chooser]").forEach((f) => {
+    const sel = f.elements.namedItem("type") as HTMLSelectElement, want = new URLSearchParams(location.search).get("type");
+    if (want && [...sel.options].some((o) => o.value === want)) sel.value = want;
+    const sync = () => { f.querySelectorAll<HTMLElement>("[data-for]").forEach((el) => { const on = el.dataset.for!.split(" ").includes(sel.value); el.hidden = !on; el.querySelectorAll<HTMLInputElement>("input,select,textarea").forEach((i) => (i.disabled = !on || Boolean(i.closest("[hidden]")))); }); const msg = f.elements.namedItem("message") as HTMLTextAreaElement;
+      msg.required = ["general", "partnership"].includes(sel.value); f.querySelector<HTMLElement>("[data-optional]")!.hidden = msg.required;
+      const org = f.elements.namedItem("organization") as HTMLInputElement; org.required = sel.value === "partnership"; f.querySelector<HTMLElement>("[data-org-optional]")!.hidden = org.required; };
+    sel.addEventListener("change", sync); sync();
+  });
+</script>}

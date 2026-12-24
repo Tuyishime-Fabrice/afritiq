@@ -1,0 +1,14 @@
+---
+import "@/styles/fonts.css"; import "@/styles/afritiq.css"; import "@/styles/site.css";
+import Head from "@/components/Head.astro"; import Header from "@/components/Header.astro"; import Footer from "@/components/Footer.astro";
+interface Props { title: string; description: string; image?: string; type?: string; schema?: object[]; noindex?: boolean }
+const kind = import.meta.env.PUBLIC_ANALYTICS, id = import.meta.env.PUBLIC_ANALYTICS_ID;
+---
+<!doctype html>
+<html lang="en">
+  <head><Head {...Astro.props} />
+    {kind === "plausible" && id && <script is:inline defer data-domain={id} src="https://plausible.io/js/script.js"></script>}
+    {kind === "cloudflare" && id && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: id })}></script>}
+  </head>
+  <body><a class="skip" href="#main">Skip to content</a><Header /><main id="main"><slot /></main><Footer /><script>import "@/lib/forms";</script></body>
+</html>

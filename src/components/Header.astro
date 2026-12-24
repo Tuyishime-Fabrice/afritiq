@@ -1,0 +1,19 @@
+---
+import { nav } from "@/lib/site";
+const here = Astro.url.pathname;
+---
+<header class="top" data-ground="forest">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="AFRITIQ home"><img src="/brand/afritiq-compact-on-dark.svg" width="181" height="42" alt="AFRITIQ" /></a>
+    <nav class="bar" aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={here.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}</nav>
+    <a class="btn sm" href="/contact/">Contact us</a>
+    <details class="menu"><summary aria-label="Menu"><span></span></summary>
+      <nav aria-label="Main, small screens">{nav.map((n) => <a href={n.href} aria-current={here.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}<a href="/contact/">Contact</a></nav>
+    </details>
+  </div>
+</header>
+<script>
+  const m = document.querySelector<HTMLDetailsElement>(".menu");
+  m?.addEventListener("toggle", () => document.documentElement.classList.toggle("locked", m.open));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && m?.open) { m.open = false; m.querySelector("summary")?.focus(); } });
+</script>

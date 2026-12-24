@@ -1,0 +1,24 @@
+---
+import { site, isPlaceholder } from "@/lib/site";
+const social = Object.entries(site.social).filter(([, u]) => u);
+const cols = [
+  { h: "What we do", l: [["AI solutions", "/solutions/"], ["Advisory", "/advisory/"], ["Academy", "/academy/"], ["Products", "/products/"]] },
+  { h: "Company", l: [["About", "/about/"], ["Industries", "/industries/"], ["Insights", "/insights/"], ["Contact", "/contact/"]] },
+];
+---
+<footer class="foot" data-ground="forest"><div class="wrap">
+  <div class="foot-main">
+    <div class="stack"><img src="/brand/afritiq-primary-on-dark.svg" width="236" height="56" alt="AFRITIQ Technologies" loading="lazy" /><p class="muted">{site.tagline}</p>
+      <address class="small"><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><br />{site.contact.phone}<br />{site.contact.address}</address></div>
+    {cols.map((c) => <nav aria-label={c.h}><h2>{c.h}</h2><ul>{c.l.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul></nav>)}
+    <form class="news" action="/api/inquiry/" method="post" data-inquiry novalidate>
+      <h2>Insights by email</h2><p class="small muted">One practical article when we publish. Nothing else.</p>
+      <input type="hidden" name="type" value="newsletter" /><input type="hidden" name="startedAt" /><div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <div class="field"><label for="news-email">Email address</label><div class="join"><input id="news-email" name="email" type="email" autocomplete="email" required /><button class="btn sm">Sign up</button></div></div>
+      <label class="choice caption"><input type="checkbox" name="consent" value="yes" required data-msg="Tick the box to receive articles by email." /><span>Send me articles by email. I can unsubscribe at any time. <a href="/privacy/">Privacy</a></span></label>
+      <div class="form-status" role="status"></div>
+    </form>
+  </div>
+  <div class="foot-end caption muted"><p>© {new Date().getFullYear()} {site.name}. {isPlaceholder(site.contact.registration) ? site.contact.registration : `Registration ${site.contact.registration}`}</p>
+    <p>{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}<a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a></p></div>
+</div></footer>

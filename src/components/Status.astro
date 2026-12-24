@@ -1,0 +1,5 @@
+---
+import { STATUS } from "@/content.config";
+const { status } = Astro.props as { status: keyof typeof STATUS };
+---
+<span class:list={["tag", { development: "dev", pilot: "pilot", launched: "live" }[status]]}>{STATUS[status]}</span>

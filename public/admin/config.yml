@@ -1,0 +1,101 @@
+# Website editor. Editors sign in at /admin/ and every save becomes a tracked change in the repository.
+backend:
+  name: github
+  repo: YOUR-ORGANIZATION/afritiq-website   # replace after the repository is created
+  branch: main
+media_folder: public/images
+public_folder: /images
+site_url: https://afritiq.com
+logo:
+  src: /brand/afritiq-primary-on-light.svg
+
+collections:
+  - name: insights
+    label: Insights
+    label_singular: Article
+    folder: src/content/insights
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} ({{topic}})"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Summary, widget: text, hint: "One or two sentences. Also used by search engines. Up to 170 characters works best." }
+      - { name: topic, label: Topic, widget: select, options: [Artificial intelligence, Machine learning, Data science, Data analytics, Business intelligence, African technology innovation, Digital transformation] }
+      - { name: date, label: Date, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { name: featured, label: Show first on the Insights page, widget: boolean, default: false, required: false }
+      - { name: draft, label: Draft (keep off the site), widget: boolean, default: true, required: false }
+      - { name: body, label: Article, widget: markdown }
+  - name: products
+    label: Products
+    label_singular: Product
+    folder: src/content/products
+    create: true
+    summary: "{{name}} ({{status}})"
+    identifier_field: name
+    fields:
+      - { name: name, label: Product name, widget: string }
+      - { name: status, label: Stage, widget: select, options: [{ label: In development, value: development }, { label: In pilot, value: pilot }, { label: Launched, value: launched }], hint: "Change this only when it is true. It appears everywhere the product is mentioned." }
+      - { name: order, label: Order in the list, widget: number, default: 10 }
+      - { name: icon, label: Icon name, widget: string, default: ai-apps, hint: "See 01_BRAND_IDENTITY/icons" }
+      - { name: tagline, label: One-line description, widget: string }
+      - { name: summary, label: Overview, widget: text }
+      - { name: problem, label: Problem it solves, widget: text }
+      - { name: capabilities, label: Main capabilities, widget: list, fields: [{ name: name, label: Name, widget: string }, { name: detail, label: Detail, widget: text }] }
+      - { name: customers, label: Who it is for, widget: list, field: { name: item, label: Customer, widget: string } }
+      - { name: benefits, label: Key benefits, widget: list, fields: [{ name: name, label: Name, widget: string }, { name: detail, label: Detail, widget: text }] }
+      - { name: stage, label: Where it stands today, widget: text }
+      - { name: division, label: Division, widget: hidden, default: labs }
+      - { name: visual, label: Picture on the page, widget: hidden }
+  - name: programmes
+    label: Academy programmes
+    label_singular: Programme
+    folder: src/content/programmes
+    create: true
+    summary: "{{title}}"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: field, label: Field, widget: string }
+      - { name: level, label: Level, widget: select, options: [Beginner, Intermediate, Advanced, Executive, All levels] }
+      - { name: formats, label: Formats, widget: select, multiple: true, options: [Online, In person, Hybrid] }
+      - { name: duration, label: Length, widget: string }
+      - { name: fee, label: Fee, widget: string, required: false, hint: "Leave empty to show: To be announced with the first intake" }
+      - { name: summary, label: Summary, widget: text }
+      - { name: audience, label: Suited to, widget: list, field: { name: item, label: Audience, widget: string } }
+      - { name: outcomes, label: Learners will be able to, widget: list, field: { name: item, label: Outcome, widget: string } }
+      - { name: modules, label: What we cover, widget: list, field: { name: item, label: Topic, widget: string } }
+      - { name: assessment, label: Assessment, widget: text }
+      - { name: order, label: Order in the list, widget: number, default: 10 }
+      - { name: lmsSlug, label: Course address in the Academy platform, widget: string }
+  - name: settings
+    label: Company details
+    files:
+      - name: intakes
+        label: Training calendar
+        file: src/data/intakes.json
+        fields:
+          - name: intakes
+            label: Intakes
+            hint: Add an intake only when its date, place and instructor are confirmed. Past intakes disappear from the site by themselves.
+            widget: list
+            summary: "{{programme}}, {{starts}}"
+            fields:
+              - { name: programme, label: Programme, widget: relation, collection: programmes, search_fields: [title], value_field: "{{slug}}", display_fields: [title] }
+              - { name: starts, label: Starts, widget: datetime, format: YYYY-MM-DD, time_format: false }
+              - { name: ends, label: Ends, widget: datetime, format: YYYY-MM-DD, time_format: false }
+              - { name: format, label: Format, widget: select, options: [Online, In person, Hybrid] }
+              - { name: place, label: "Place, or Online", widget: string }
+              - { name: open, label: Registration is open, widget: boolean, default: true }
+      - name: site
+        label: Contact details and social links
+        file: src/data/site.json
+        fields:
+          - { name: name, label: Company name, widget: string }
+          - { name: tagline, label: Tagline, widget: string }
+          - { name: metaDescription, label: Search engine description, widget: text }
+          - { name: url, label: Website address, widget: string }
+          - { name: academyUrl, label: Academy address, widget: string }
+          - { name: contact, label: Contact details, widget: object, fields: [{ name: email, label: Email, widget: string }, { name: phone, label: Phone, widget: string }, { name: address, label: Address, widget: string }, { name: hours, label: Office hours, widget: string }, { name: registration, label: Registration number, widget: string }] }
+          - { name: departments, label: Departments, widget: list, fields: [{ name: label, label: Name, widget: string }, { name: email, label: Email, widget: string }, { name: type, label: Form subject, widget: select, options: [general, consultancy, training, demo, partnership] }] }
+          - { name: contactDetailsConfirmed, label: All contact details are confirmed, widget: boolean, default: false }
+          - { name: replyTime, label: "Reply time, for example: within two working days", widget: string, required: false }
+          - { name: social, label: Social links, widget: object, fields: [{ name: LinkedIn, label: LinkedIn, widget: string, required: false }, { name: Instagram, label: Instagram, widget: string, required: false }, { name: Facebook, label: Facebook, widget: string, required: false }, { name: X, label: X, widget: string, required: false }, { name: YouTube, label: YouTube, widget: string, required: false }] }

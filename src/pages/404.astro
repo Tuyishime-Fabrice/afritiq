@@ -1,0 +1,4 @@
+---
+import Base from "@/layouts/Base.astro"; import { nav } from "@/lib/site";
+---
+<Base title="Page not found" description="This page does not exist." noindex><section class="page-hero"><div class="wrap"><h1>There is no page here.</h1><p class="lead">The address may have changed, or the link may be incomplete. One of these might be what you were after.</p><ul class="plain narrow-list">{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}<li><a href="/contact/">Contact</a></li></ul></div></section></Base>

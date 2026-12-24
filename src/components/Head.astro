@@ -1,0 +1,22 @@
+---
+import { site } from "@/lib/site";
+interface Props { title: string; description: string; image?: string; type?: string; schema?: object[]; noindex?: boolean }
+const { title, description, image = "/og/default.png", type = "website", schema = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href, img = new URL(image, Astro.site).href;
+const full = title === site.name ? `${site.name}: ${site.tagline.replace(/\.$/, "")}` : `${title} | ${site.name}`;
+const org = { "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: new URL("/icon-512.png", Astro.site).href, slogan: site.tagline, description: site.metaDescription, ...(Object.values(site.social).some(Boolean) ? { sameAs: Object.values(site.social).filter(Boolean) } : {}) };
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{full}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:site_name" content={site.name} /><meta property="og:title" content={title} /><meta property="og:description" content={description} />
+<meta property="og:type" content={type} /><meta property="og:url" content={canonical} /><meta property="og:image" content={img} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#002600" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" /><link rel="icon" href="/favicon.svg" type="image/svg+xml" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
+<link rel="alternate" type="application/rss+xml" title="AFRITIQ insights" href="/insights/rss.xml" />
+<link rel="preload" href="/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin /><link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
+{[org, ...schema].map((s) => <script is:inline type="application/ld+json" set:html={JSON.stringify(s).replace(/</g, "\\u003c")} />)}

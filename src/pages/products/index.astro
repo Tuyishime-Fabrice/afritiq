@@ -1,0 +1,10 @@
+---
+import Base from "@/layouts/Base.astro"; import Status from "@/components/Status.astro"; import Icon from "@/components/Icon.astro"; import { getCollection } from "astro:content";
+const products = (await getCollection("products")).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Products and innovation" description="Products designed and developed by AFRITIQ, each clearly marked as in development, in pilot or launched." image="/og/labs.png">
+  <section class="page-hero" data-ground="forest"><div class="wrap"><h1>Products we are building.</h1><p class="lead">Technology of our own, made for problems we keep seeing. We label how far along each one is, because a promising prototype and a proven product are different things.</p></div></section>
+  <section class="band"><div class="wrap"><ul class="catalogue">{products.map((p) => <li><Icon name={p.data.icon} size={72} /><div class="stack"><Status status={p.data.status} /><h2><a href={`/products/${p.id}/`}>{p.data.name}</a></h2><p class="lead">{p.data.summary}</p><p class="small muted">For: {p.data.customers.join("; ")}</p><p><a class="go" href={`/products/${p.id}/`}>Read about it</a></p></div></li>)}</ul></div></section>
+  <section class="band" data-ground="sand"><div class="wrap cols"><h2>What the labels mean</h2><ul class="legend"><li><Status status="development" /><span>Being designed and built. Not in use with customers.</span></li><li><Status status="pilot" /><span>In limited use with named partners while we measure results.</span></li><li><Status status="launched" /><span>Available, supported and documented.</span></li></ul></div></section>
+  <section class="band"><div class="wrap cols"><h2>Have a problem that deserves a product?</h2><div class="stack"><p class="lead">If several organizations in your sector share the same difficulty, it may be better solved once, as a product. We would like to hear about it.</p><p><a class="btn" href="/contact/?type=partnership#write">Suggest a product idea</a></p></div></div></section>
+</Base>
