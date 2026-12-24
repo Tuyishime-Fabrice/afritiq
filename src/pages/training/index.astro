@@ -1,0 +1,19 @@
+---
+import Base from "@/layouts/Base.astro"; import Icon from "@/components/Icon.astro"; import Dial from "@/components/Dial.astro"; import { getCollection } from "astro:content"; import { upcoming } from "@/lib/intakes"; import { fmtDate, forWhom } from "@/lib/site";
+const all = (await getCollection("trainings")).sort((a, b) => a.data.order - b.data.order), dates = upcoming(), name = (id: string) => all.find((t) => t.id === id)?.data.name ?? id;
+---
+<Base title="Workshops and training in AI" description="Twelve AI and data trainings from AFRITIQ Academy for finance, projects, MEAL, research, marketing, startups, leaders, teachers, tourism, engineers and beginners." image="/og/academy.png">
+  <section class="page-hero slim" data-ground="mint"><div class="wrap"><img src="/brand/afritiq-academy-on-light.svg" width="236" height="56" alt="AFRITIQ Academy" /><h1>Workshops and training in AI</h1><p class="lead">Twelve programmes for working people and the organizations they work for.</p></div></section>
+  <Dial heading="Turn to the training you need" id="dial" />
+  <section class="band" data-ground="sand" id="all"><div class="wrap"><h2 class="gap-below">All twelve trainings</h2>
+    <ul class="programmes">{all.map((t) => <li><a href={`/training/${t.id}/`}><h3>{t.data.name}</h3><p>{t.data.summary}</p><p class="small muted">For {forWhom(t.data.audience)}</p></a></li>)}</ul></div></section>
+  <section class="band" id="calendar"><div class="wrap"><h2 class="gap-below">Next workshops</h2>
+    {dates.length ? <div class="table-wrap"><table class="table"><thead><tr><th>Training</th><th>Starts</th><th>Ends</th><th>Format</th><th>Place</th><th><span class="sr-only">Register</span></th></tr></thead><tbody>{dates.map((d) => <tr><td><a href={`/training/${d.training}/`}>{name(d.training)}</a></td><td>{fmtDate(new Date(d.starts))}</td><td>{fmtDate(new Date(d.ends))}</td><td>{d.format}</td><td>{d.place}</td><td>{d.open ? <a href={`/training/${d.training}/#register`}>Register</a> : "Full"}</td></tr>)}</tbody></table></div>
+      : <div class="empty"><Icon name="training-calendar" size={64} /><div><h3>Dates to come</h3><p>Choose a training and register. You hear from us before the dates are published here.</p><p><a class="go" href="#all">Choose a training</a></p></div></div>}</div></section>
+  <section class="band" data-ground="forest" id="corporate"><div class="wrap cols top-align"><div class="stack"><h2>Training for organizations</h2><p class="lead">We can run any training for your staff alone, using examples from your own work.</p><p><a class="btn" href="/contact/?type=training#write">Plan training for your team</a></p></div>
+    <ul class="ticks"><li>A short skills check before we fix the content</li><li>Exercises built on your own reports and data, where policy allows</li><li>A closing report on completion and results</li></ul></div></section>
+</Base>
+<script>
+  import { dial } from "@/motion/dial";
+  dial(document.querySelector<HTMLElement>("[data-dial]")!); document.documentElement.classList.add("js", "run");
+</script>

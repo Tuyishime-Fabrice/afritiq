@@ -1,0 +1,27 @@
+/* The training dial. Without scripts: a plain list of the twelve trainings, each with its still picture. */
+.dial{position:relative}
+.dial-head h2{font-size:clamp(1.55rem,1.25rem + 1.2vw,2.25rem)} .dial-head .how{margin-top:.5rem} .how .slim{display:none}
+.twelve{list-style:none;margin:0;padding:0} .twelve h3 a{color:var(--heading);text-decoration:none} .twelve h3 a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
+.dial .quiet{min-height:2.75rem;padding:.4rem 1.05rem;border:1.5px solid var(--field-line);border-radius:var(--r-pill);background:none;color:var(--heading);font-weight:600;cursor:pointer;white-space:nowrap} .dial .quiet:hover{border-color:var(--heading)}
+:root:not(.js) .dial{padding:var(--section) max(1.25rem,50vw - 38rem)} :root:not(.js) .dial>:is(.wheel,.world,.part,.turn),:root:not(.js) .dial .how{display:none}
+:root:not(.js) .twelve{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:var(--s7) var(--s6);margin-top:var(--s7)} :root:not(.js) .twelve>li{display:grid;gap:.6rem;align-content:start} :root:not(.js) .twelve .still{background:var(--forest);padding:.8rem;margin-bottom:.5rem}
+/* with scripts */
+.js .dial>:not(.wheel){position:relative;z-index:2}
+.js .dial{min-height:clamp(35rem,calc(100svh - var(--head)),62rem);padding:1.25rem max(1.25rem,50vw - 38rem) 1.25rem 47%;display:flex;flex-direction:column;justify-content:center;gap:.85rem}
+.wheel{position:absolute;left:0;top:0;bottom:0;width:47%;user-select:none;-webkit-user-select:none;overflow:hidden} .wheel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.grip{position:absolute;border-radius:50%;cursor:grab;touch-action:none} .held,.held .grip{cursor:grabbing}
+.names button{position:absolute;left:0;top:0;width:max-content;max-width:min(17rem,var(--room,17rem));min-height:2.75rem;padding:.3rem .4rem;border:0;background:none;color:var(--heading);font:600 clamp(.875rem,.75rem + .3vw,1.0625rem)/1.25 var(--font-display);letter-spacing:-.01em;text-align:left;cursor:pointer;opacity:0} .names button:hover{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:.09em} .names button:focus-visible{outline:0} .wheel:has(:focus-visible)::after{content:"";position:absolute;inset:6px;border:3px solid var(--focus);pointer-events:none}
+.wheel.away :is(canvas,.names){visibility:hidden}
+.world{position:relative;aspect-ratio:16/10;max-height:clamp(13rem,100svh - var(--head) - 25.5rem,44svh);overflow:hidden} .world canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.signs{position:absolute;inset:0;pointer-events:none;font:600 12px/1 var(--font-text)} .signs span{position:absolute;left:0;top:0;white-space:nowrap;opacity:0}
+.js .twelve{display:grid} .js .twelve>li{grid-area:1/1;visibility:hidden} .js .twelve>li.on{visibility:visible} .js .twelve .still{display:none} .js .twelve h3{font-size:clamp(1.35rem,1.1rem + .9vw,1.9rem);font-weight:500;letter-spacing:-.022em} .js .twelve .for{margin-top:.35rem} .js .twelve .sum{margin-top:.35rem;color:var(--muted)}
+.part{display:flex;align-items:center;gap:.6rem 1rem;min-height:2.75rem;line-height:1.3} .part [data-again]{min-width:6.75rem;flex:none} .part .hint:empty,.dial .steer.line :is([data-way="ArrowUp"],[data-way="ArrowDown"]){display:none} .steer{display:flex;gap:.3rem;margin-left:auto;flex:none} .dial .steer .quiet{width:2.75rem;padding:0;display:grid;place-items:center;touch-action:none} .calm .part{display:none} [hidden]{display:none!important} .pull{display:flex;align-items:center;gap:.8rem;color:var(--heading)} .pull input{width:9rem;height:2.75rem;margin:0;accent-color:var(--fern);cursor:pointer} .pull output{min-width:5.6rem;font-variant-numeric:tabular-nums}
+.turn{display:flex;align-items:center;gap:.6rem} .turn .btn{min-height:2.75rem} .turn .nr{font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:.4rem} .turn [data-sound]{margin-left:auto} .choose{flex:0 1 17rem;min-width:0} .choose select{width:100%;height:2.75rem;padding:0 1rem;border:1.5px solid var(--field-line);border-radius:var(--r-pill);background:var(--field);color:var(--fg);text-overflow:ellipsis;cursor:pointer}
+@media(max-width:75rem){.turn .nr{display:none}}
+/* a wheel under the thumb */
+@media(max-width:56rem){
+  .js .dial>:not(.wheel){z-index:5}
+  .js .dial{padding:1.6rem 0 1.4rem;min-height:0;gap:0;justify-content:flex-start} .js .dial>:not(.wheel,.world){padding-inline:1.25rem} .how .wide{display:none} .how .slim{display:inline}
+  .js .world{order:1;margin-top:1rem;max-height:none} .js .part{order:2;min-height:3.75rem;padding-block:.4rem;gap:.75rem} .part [data-again]{min-width:0} .pull{flex:1} .part:has(.pull:not([hidden])) .hint{display:none} .pull input{flex:1;width:auto;min-width:0} .js .twelve{order:3} .js .twelve .sum{display:none} .js .wheel{order:4;position:relative;width:100%;height:clamp(9.5rem,43vw,17rem);margin-top:.6rem;touch-action:pan-y;cursor:grab} .js .turn{order:5;margin-top:.6rem;flex-wrap:wrap}
+  .grip,.names{display:none} .choose{flex:1 1 8rem} .turn .nr{display:inline;margin-left:0;order:3} .turn [data-sound]{order:4}
+}

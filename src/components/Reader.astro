@@ -1,0 +1,6 @@
+---
+/** The emblem in the corner of every page. It gains a ray for every step down. Pressing it goes back up. */
+import { emblem } from "@/lib/rays";
+---
+<a class="reader" href="#top" aria-label="Back to the top"><svg viewBox="-100 -100 200 200" aria-hidden="true">{emblem(100).map((p) => <polygon points={p} />)}</svg></a>
+<script>import "@/motion/reader";</script>

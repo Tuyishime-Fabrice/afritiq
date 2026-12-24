@@ -3,17 +3,17 @@ import Person from "./Person.astro"; import Consent from "./Consent.astro"; impo
 /** One form for every simple inquiry. Pass `type` to fix the subject, or leave it out to let the visitor choose. */
 interface Props { type?: "general" | "training" | "demo" | "partnership"; subject?: string; id?: string }
 const { type, subject, id = "f" } = Astro.props;
-const products = await getCollection("products"), programmes = (await getCollection("programmes")).sort((a, b) => a.data.order - b.data.order);
+const products = await getCollection("products"), trainings = (await getCollection("trainings")).sort((a, b) => a.data.order - b.data.order);
 const show = (t: string) => !type || type === t;
 ---
 <form class="form" action="/api/inquiry/" method="post" data-inquiry data-chooser={!type || undefined} novalidate>
   <input type="hidden" name="startedAt" /><div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off" /></label></div>
   {type ? <input type="hidden" name="type" value={type} /> :
     <div class="field"><label for={`${id}-type`}>What is your message about?</label><select id={`${id}-type`} name="type">{(["general", "consultancy", "training", "demo", "partnership"] as const).map((t) => <option value={t}>{TYPES[t]}</option>)}</select></div>}
-  {!type && <div class="notice" data-for="consultancy" hidden><p><strong>Our consultation form asks a few more questions,</strong> so the first conversation starts from your problem and not from our brochure.</p><p><a class="go" href="/advisory/#inquiry">Open the consultation form</a></p></div>}
+  {!type && <div class="notice" data-for="consultancy" hidden><p><strong>Our consultation form asks a few more questions,</strong> so the first conversation starts from your problem and not from our brochure.</p><p><a class="go" href="/consultancy/#inquiry">Open the consultation form</a></p></div>}
   <div class="stack form-body" data-for="general training demo partnership"><Person id={id} org={type === "partnership" ? "required" : "optional"} />
     {show("training") && <div data-for="training" hidden={!type} class="pair">
-      {type === "training" && subject ? <input type="hidden" name="programme" value={subject} /> : <div class="field"><label for={`${id}-prog`}>Programme</label><select id={`${id}-prog`} name="programme"><option value="">Not sure yet</option>{programmes.map((p) => <option>{p.data.title}</option>)}<option>Training for our whole team</option></select></div>}
+      {type === "training" && subject ? <input type="hidden" name="training" value={subject} /> : <div class="field"><label for={`${id}-training`}>Training</label><select id={`${id}-training`} name="training"><option value="">Not sure yet</option>{trainings.map((t) => <option>{t.data.name}</option>)}<option>Training for our whole team</option></select></div>}
       <div class="field"><label for={`${id}-learners`}>Number of learners</label><select id={`${id}-learners`} name="learners"><option>Just me</option><option>2 to 10</option><option>11 to 30</option><option>More than 30</option></select></div>
       <div class="field"><label for={`${id}-format`}>Preferred format</label><select id={`${id}-format`} name="format"><option>No preference</option><option>Online</option><option>In person</option><option>Hybrid</option></select></div></div>}
     {show("demo") && (type === "demo" && subject ? <input type="hidden" name="product" value={subject} /> : <div data-for="demo" hidden class="field"><label for={`${id}-prod`}>Product</label><select id={`${id}-prod`} name="product">{products.map((p) => <option>{p.data.name}</option>)}</select></div>)}

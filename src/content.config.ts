@@ -17,11 +17,14 @@ const products = defineCollection({
     visual: z.string().optional(), tagline: z.string(), summary: z.string(), problem: z.string(), capabilities: z.array(pair), customers: z.array(z.string()), benefits: z.array(pair), stage: z.string(),
   }),
 });
-const programmes = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/programmes" }),
+/** The twelve trainings. Number 1 has the first two rays of the emblem, number 12 the last two. `scene` names its small world in src/motion/worlds.ts.
+    Text in [square brackets] still has to be confirmed. */
+export const SCENES = ["finance", "projects", "meal", "research", "content", "startups", "leaders", "education", "tourism", "robotics", "powerbi", "data"] as const;
+const trainings = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/trainings" }),
   schema: z.object({
-    title: z.string(), field: z.string(), level: z.string(), formats: z.array(z.string()), duration: z.string(), summary: z.string(), audience: z.array(z.string()), outcomes: z.array(z.string()),
-    modules: z.array(z.string()), assessment: z.string(), order: z.number(), fee: z.string().default(""), lmsSlug: z.string(),
+    order: z.number().int().min(1).max(12), name: z.string(), fullName: z.string().optional(), audience: z.string(), audienceConfirmed: z.boolean().default(true), summary: z.string(),
+    scene: z.enum(SCENES), sceneText: z.string(), format: z.string(), length: z.string(), fee: z.string(),
   }),
 });
-export const collections = { insights, products, programmes };
+export const collections = { insights, products, trainings };

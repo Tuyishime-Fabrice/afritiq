@@ -1,19 +1,21 @@
 ---
 import { nav } from "@/lib/site";
-const here = Astro.url.pathname;
+const here = Astro.url.pathname, mark = (h: string) => (here.startsWith(h) ? "page" : undefined);
 ---
 <header class="top" data-ground="forest">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="AFRITIQ home"><img src="/brand/afritiq-compact-on-dark.svg" width="181" height="42" alt="AFRITIQ" /></a>
-    <nav class="bar" aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={here.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}</nav>
-    <a class="btn sm" href="/contact/">Contact us</a>
+    <a class="brand" href="/" aria-label="AFRITIQ home"><picture><source media="(max-width:30rem)" srcset="/brand/afritiq-compact-small-on-dark.svg" width="120" height="24" /><img src="/brand/afritiq-compact-on-dark.svg" width="181" height="36" alt="AFRITIQ" /></picture></a>
+    <nav class="bar" aria-label="Main">{nav.map((n) => <a href={n.href} aria-current={mark(n.href)}>{n.label}</a>)}<i aria-hidden="true"></i></nav>
+    <a class="btn sm" href="/contact/">Start a conversation</a>
     <details class="menu"><summary aria-label="Menu"><span></span></summary>
-      <nav aria-label="Main, small screens">{nav.map((n) => <a href={n.href} aria-current={here.startsWith(n.href) ? "page" : undefined}>{n.label}</a>)}<a href="/contact/">Contact</a></nav>
+      <nav aria-label="Main, small screens">{nav.map((n) => <a href={n.href} aria-current={mark(n.href)}>{n.label}</a>)}</nav>
     </details>
   </div>
 </header>
 <script>
-  const m = document.querySelector<HTMLDetailsElement>(".menu");
+  const m = document.querySelector<HTMLDetailsElement>(".menu"), shut = () => { if (m) m.open = false; };
   m?.addEventListener("toggle", () => document.documentElement.classList.toggle("locked", m.open));
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && m?.open) { m.open = false; m.querySelector("summary")?.focus(); } });
+  m?.addEventListener("focusout", (e) => { if (m.open && e.relatedTarget && !m.contains(e.relatedTarget as Node)) shut(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && m?.open) { shut(); m.querySelector("summary")?.focus(); } });
+  matchMedia("(min-width:74rem)").addEventListener("change", shut);
 </script>

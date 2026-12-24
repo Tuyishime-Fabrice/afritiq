@@ -15,7 +15,7 @@ const needs = z.preprocess((v) => (v === undefined ? [] : Array.isArray(v) ? v :
 export const schema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("general"), ...person, message: line(4000).min(10, "Tell us a little more, at least a sentence.") }),
   z.object({ type: z.literal("consultancy"), ...person, organization: line(160).min(2, "Enter your organization's name."), needs: needs.refine((v) => v.length > 0, "Choose at least one area."), sector: opt(80), size: opt(40), timing: opt(40), dataState: opt(80), budget: opt(60), message: line(4000).min(20, "Describe the problem in a sentence or two.") }),
-  z.object({ type: z.literal("training"), ...person, programme: opt(160), learners: opt(40), format: opt(40), message: opt(4000) }),
+  z.object({ type: z.literal("training"), ...person, training: opt(160), learners: opt(40), format: opt(40), message: opt(4000) }),
   z.object({ type: z.literal("demo"), ...person, product: line(160).min(2, "Choose a product."), message: opt(4000) }),
   z.object({ type: z.literal("partnership"), ...person, organization: line(160).min(2, "Enter your organization's name."), partnerKind: opt(80), message: line(4000).min(20, "Outline the partnership in a sentence or two.") }),
   z.object({ type: z.literal("newsletter"), email, consent }),

@@ -1,8 +1,8 @@
 ---
-import { site, isPlaceholder } from "@/lib/site";
+import { site, isPlaceholder } from "@/lib/site"; import Reader from "./Reader.astro";
 const social = Object.entries(site.social).filter(([, u]) => u);
 const cols = [
-  { h: "What we do", l: [["AI solutions", "/solutions/"], ["Advisory", "/advisory/"], ["Academy", "/academy/"], ["Products", "/products/"]] },
+  { h: "What we do", l: [["AI solutions", "/ai-solutions/"], ["AI-powered websites", "/ai-websites/"], ["Consultancy", "/consultancy/"], ["Workshops and training", "/training/"], ["Products", "/products/"]] },
   { h: "Company", l: [["About", "/about/"], ["Industries", "/industries/"], ["Insights", "/insights/"], ["Contact", "/contact/"]] },
 ];
 ---
@@ -20,5 +20,6 @@ const cols = [
     </form>
   </div>
   <div class="foot-end caption muted"><p>© {new Date().getFullYear()} {site.name}. {isPlaceholder(site.contact.registration) ? site.contact.registration : `Registration ${site.contact.registration}`}</p>
-    <p>{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}<a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a></p></div>
-</div></footer>
+    <p>{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}<a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a><button type="button" data-moves hidden>Turn movement off</button></p></div>
+</div>
+  <Reader /></footer>

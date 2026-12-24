@@ -14,6 +14,8 @@ export default defineConfig({
   adapter: node({ mode: "standalone" }),
   integrations: [sitemap({ filter: (page) => !page.includes("/admin") && !page.includes("/contact/sent") })],
   build: { inlineStylesheets: "never", assets: "assets" },
+  // The addresses of the first version of this website keep working.
+  redirects: { "/solutions": "/ai-solutions/", "/advisory": "/consultancy/", "/academy": "/training/", ...Object.fromEntries(["ai-for-leaders", "applied-data-science", "business-intelligence-dashboards", "data-analytics-foundations", "data-governance-essentials", "machine-learning-in-practice", "python-for-data-work", "working-with-generative-ai"].map((p) => [`/academy/${p}`, "/training/"])) },
   markdown: { syntaxHighlight: false },
   security: {
     checkOrigin: true,

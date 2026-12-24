@@ -46,26 +46,26 @@ collections:
       - { name: stage, label: Where it stands today, widget: text }
       - { name: division, label: Division, widget: hidden, default: labs }
       - { name: visual, label: Picture on the page, widget: hidden }
-  - name: programmes
-    label: Academy programmes
-    label_singular: Programme
-    folder: src/content/programmes
-    create: true
-    summary: "{{title}}"
+  - name: trainings
+    label: Trainings
+    label_singular: Training
+    folder: src/content/trainings
+    create: false        # the emblem has 24 rays and each of the twelve trainings has two of them
+    delete: false
+    summary: "{{order}}. {{name}}"
+    identifier_field: name
     fields:
-      - { name: title, label: Title, widget: string }
-      - { name: field, label: Field, widget: string }
-      - { name: level, label: Level, widget: select, options: [Beginner, Intermediate, Advanced, Executive, All levels] }
-      - { name: formats, label: Formats, widget: select, multiple: true, options: [Online, In person, Hybrid] }
-      - { name: duration, label: Length, widget: string }
-      - { name: fee, label: Fee, widget: string, required: false, hint: "Leave empty to show: To be announced with the first intake" }
-      - { name: summary, label: Summary, widget: text }
-      - { name: audience, label: Suited to, widget: list, field: { name: item, label: Audience, widget: string } }
-      - { name: outcomes, label: Learners will be able to, widget: list, field: { name: item, label: Outcome, widget: string } }
-      - { name: modules, label: What we cover, widget: list, field: { name: item, label: Topic, widget: string } }
-      - { name: assessment, label: Assessment, widget: text }
-      - { name: order, label: Order in the list, widget: number, default: 10 }
-      - { name: lmsSlug, label: Course address in the Academy platform, widget: string }
+      - { name: order, label: Place on the dial (1 to 12), widget: number, value_type: int, min: 1, max: 12, hint: "Every number once." }
+      - { name: name, label: Name, widget: string }
+      - { name: fullName, label: Full name on its own page, widget: string, required: false }
+      - { name: audience, label: For whom, widget: string, hint: "Starts with a capital, no full stop. The page puts the word For in front of it." }
+      - { name: audienceConfirmed, label: The audience is confirmed, widget: boolean, default: false }
+      - { name: summary, label: Summary, widget: text, hint: "One sentence. Also used by search engines." }
+      - { name: format, label: Format, widget: string, hint: "For example: Online, in person or both" }
+      - { name: length, label: Length, widget: string }
+      - { name: fee, label: Fee, widget: string, hint: "For example: RWF 250,000" }
+      - { name: sceneText, label: What the picture shows, widget: string, hint: "Read aloud to people who do not see the picture." }
+      - { name: scene, label: Picture, widget: hidden }
   - name: settings
     label: Company details
     files:
@@ -77,9 +77,9 @@ collections:
             label: Intakes
             hint: Add an intake only when its date, place and instructor are confirmed. Past intakes disappear from the site by themselves.
             widget: list
-            summary: "{{programme}}, {{starts}}"
+            summary: "{{training}}, {{starts}}"
             fields:
-              - { name: programme, label: Programme, widget: relation, collection: programmes, search_fields: [title], value_field: "{{slug}}", display_fields: [title] }
+              - { name: training, label: Training, widget: relation, collection: trainings, search_fields: [name], value_field: "{{slug}}", display_fields: [name] }
               - { name: starts, label: Starts, widget: datetime, format: YYYY-MM-DD, time_format: false }
               - { name: ends, label: Ends, widget: datetime, format: YYYY-MM-DD, time_format: false }
               - { name: format, label: Format, widget: select, options: [Online, In person, Hybrid] }

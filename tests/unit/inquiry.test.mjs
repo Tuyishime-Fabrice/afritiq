@@ -2,7 +2,7 @@ import test from "node:test"; import assert from "node:assert/strict"; import ht
 import { parse, reference, toText } from "../../src/lib/inquiry.ts"; import { send, mailConfigured, subscribe } from "../../src/lib/mail.ts"; import { allow } from "../../src/lib/limit.ts";
 const who = { name: "Test Person", email: "test@example.org", consent: "yes" };
 test("each inquiry type accepts a complete message", () => {
-  for (const x of [{ type: "general", message: "A question about your work." }, { type: "consultancy", organization: "Example Ltd", needs: ["AI strategy"], message: "We cannot agree on our stock figures." }, { type: "training", programme: "AI for Leaders" }, { type: "demo", product: "Engine" }, { type: "partnership", organization: "Example University", message: "Joint research on language data." }, { type: "newsletter" }])
+  for (const x of [{ type: "general", message: "A question about your work." }, { type: "consultancy", organization: "Example Ltd", needs: ["AI strategy"], message: "We cannot agree on our stock figures." }, { type: "training", training: "AI for MEAL" }, { type: "demo", product: "Engine" }, { type: "partnership", organization: "Example University", message: "Joint research on language data." }, { type: "newsletter" }])
     assert.equal(parse({ ...who, ...x }).ok, true, x.type);
 });
 test("missing details come back as plain messages, one per field", () => {

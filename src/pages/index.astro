@@ -1,69 +1,61 @@
 ---
-import Base from "@/layouts/Base.astro"; import Emblem from "@/components/Emblem.astro"; import Icon from "@/components/Icon.astro"; import EngineConcept from "@/components/EngineConcept.astro"; import Status from "@/components/Status.astro";
-import { getCollection } from "astro:content"; import { site, fmtDate } from "@/lib/site"; import { field, converge, growth } from "@/lib/rays";
-import industries from "@/data/industries.json"; import services from "@/data/services.json";
+import "@/styles/story.css";
+import Base from "@/layouts/Base.astro"; import Dial from "@/components/Dial.astro"; import Still from "@/components/Still.astro"; import Icon from "@/components/Icon.astro"; import EngineConcept from "@/components/EngineConcept.astro"; import Status from "@/components/Status.astro";
+import { getCollection } from "astro:content"; import { site, fmtDate } from "@/lib/site"; import industries from "@/data/industries.json"; import { QUESTIONS } from "@/motion/pictures"; import { ring, decision, phone, order, stairs } from "@/motion/stills";
 const posts = (await getCollection("insights", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const [product] = (await getCollection("products")).sort((a, b) => a.data.order - b.data.order);
-const programmes = (await getCollection("programmes")).sort((a, b) => a.data.order - b.data.order).slice(0, 5);
-const g = growth([34, 52, 74, 100], 200);
-const divisions = [
-  { key: "labs", ground: "forest", href: "/solutions/", text: "We design and build AI products, machine learning, automation and business software.", link: "See AI solutions" },
-  { key: "advisory", ground: "sand", href: "/advisory/", text: "We help leaders decide where data and AI belong, then put the plan to work.", link: "See advisory services" },
-  { key: "academy", ground: "mint", href: "/academy/", text: "We train professionals and teams in AI, data and programming, online and in person.", link: "See training programmes" },
-];
-const why = [
-  { h: "The decision comes first", p: "We start from the choice someone has to make, then work back to the data and the technology. Sometimes the answer is a better report and no AI at all. We will say so." },
-  { h: "Built for conditions here", p: "Patchy connections, shared devices, several languages, local data rules. We treat these as design requirements from the first day." },
-  { h: "Limits in writing", p: "Every model gets things wrong in some situations. We test for them and write them down before you rely on the result." },
-  { h: "Planned for handover", p: "Documentation and training are part of the work, so your own team can run and change what we build together." },
-];
 ---
 <Base title={site.name} description={site.metaDescription}>
-  <section class="hero" data-ground="forest"><Emblem class="hero-emblem" live />
-    <div class="wrap"><h1 class="display">{site.tagline}</h1>
-      <p class="lead">AFRITIQ builds AI and data products, advises organizations on using them well, and trains the people who run them.</p>
-      <p class="actions"><a class="btn" href="/advisory/#inquiry">Discuss a project</a><a class="btn line" href="/products/">See what we build</a></p></div>
-  </section>
+  <div class="story" data-ground="forest">
+    <div class="sky" aria-hidden="true"><canvas></canvas><div class="signs"></div><div class="seat first"></div><div class="seat"></div></div>
+    <div class="reel"><div class="acts"><div class="cover" aria-hidden="true"></div><div class="pages">
+      <section class="act first"><div class="wrap">
+        <div class="say"><h1 class="display">{site.tagline}</h1><p class="lead">AFRITIQ builds AI software and <span class="nb">AI-powered</span> websites, advises organizations on data and AI, and trains the people who use them.</p>
+          <p class="actions"><a class="btn" href="#ai-solutions">See what we do</a><a class="btn line" href="#trainings">Find a training</a></p></div>
+        <Still art={ring()} round />
+      </div></section>
+      <section class="act" id="ai-solutions" data-mark="1"><div class="wrap">
+        <div class="say"><h2>AI solutions</h2><p class="lead">Software that reads, sorts, predicts and answers, built around one task in your organization. A person decides.</p>
+          <div class="ask"><div class="asks" role="group" aria-label="Ask the network">{QUESTIONS.map((q, i) => <button type="button" data-ask aria-pressed={i ? "false" : "true"}>{q.ask}</button>)}</div>
+            <p class="answer" role="status">{QUESTIONS[0].answer}</p><p class="caption muted">Examples made up for this page.</p></div>
+          <p class="foot-line"><a class="go" href="/ai-solutions/">See AI solutions</a><span class="small muted">Built by AFRITIQ Labs</span></p></div>
+        {QUESTIONS.map((q, i) => <Still art={decision(i)} q={i} class={i ? undefined : "on"} label={`A network of 24 links weighs ${q.from.join(", ").toLowerCase()} and reaches one decision: ${q.to[q.choice]}.`} />)}
+      </div></section>
+      <section class="act long" id="ai-websites" data-mark="2"><div class="wrap">
+        <div class="say"><h2>AI-powered websites</h2><p class="lead">Websites with an AI chatbot that serves your customers at any hour and supports your marketing.</p>
+          <ul class="ticks"><li>Answers questions and guides people to the right page</li><li>Shows you what customers ask for</li><li>Says that it is an AI, and asks before it sends an offer</li></ul><p class="caption muted">The conversation in the picture is an example.</p>
+          <p class="foot-line"><a class="go" href="/ai-websites/">See AI-powered websites</a><span class="small muted">Built by AFRITIQ Labs</span></p></div>
+        <Still art={phone()} label="A website on a phone. A visitor asks for a room, the AI assistant answers and asks whether it may send an offer." />
+      </div></section>
+      <section class="act" id="consultancy" data-mark="3"><div class="wrap">
+        <div class="say"><h2>Consultancy</h2><p class="lead">We find where data and AI can help, what to do first and what to leave alone.</p>
+          <p>We start from the choice you have to make. Sometimes the answer is a better report and no AI at all. We will say so.</p>
+          <p class="foot-line"><a class="go" href="/consultancy/">See consultancy</a><span class="small muted">Given by AFRITIQ Advisory</span></p></div>
+        <Still art={order()} label="Twenty ideas in the order of their worth. The best one is marked: do this first. Four lie apart: leave alone." />
+      </div></section>
+      <section class="act long" id="training" data-mark="4"><div class="wrap">
+        <div class="say"><h2>Workshops and training in AI</h2><p class="lead">Twelve programmes for people and teams, from a first course in AI and data to IoT and robotics.</p>
+          <p>Each one is made for the work people already do: keeping books, running projects, teaching, receiving guests.</p>
+          <p class="foot-line"><a class="go" href="#trainings">Turn the dial</a><span class="small muted">Taught by AFRITIQ Academy</span></p></div>
+        <Still art={stairs()} label="Twelve steps lead upward, one for each training." />
+      </div></section>
+    </div></div>
+    <Dial heading="Which training fits your work?" /></div>
+  </div>
 
-  <section class="band intro"><div class="wrap cols">
-    <h2>One decision made better, every day, with evidence people trust.</h2>
-    <div class="stack lead"><p>That is what most organizations need from AI, and it is where our work begins.</p><p>We are an African technology company with three divisions under one roof: one builds, one advises, one teaches. Each makes the other two better.</p><p><a class="go" href="/about/">About AFRITIQ</a></p></div>
-  </div></section>
-
-  <section class="divisions" aria-label="Our three divisions">
-    {divisions.map((d) => <a class="division" href={d.href} data-ground={d.ground}>
-      <h2><img src={`/brand/afritiq-${d.key}-${d.ground === "forest" ? "on-dark" : "on-light"}.svg`} width="236" height="56" alt={`AFRITIQ ${d.key[0].toUpperCase() + d.key.slice(1)}`} /></h2>
-      <p class="lead">{d.text}</p><span class="go">{d.link}</span>
-      {d.key === "labs" && <svg class="figure" viewBox="0 0 420 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d={field(420, 200, 290, 120, 21, 14)} /></svg>}
-      {d.key === "advisory" && <svg class="figure" viewBox="0 0 420 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d={converge(420, 200, 300, 200, 34)} /></svg>}
-      {d.key === "academy" && <svg class="figure" viewBox={`0 0 ${g.width} 200`} preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d={g.d} /></svg>}
-    </a>)}
-  </section>
-
-  <section class="band" data-ground="ivory"><div class="wrap feature">
-    <div class="stack"><Status status={product.data.status} /><h2>{product.data.name}</h2><p class="lead">{product.data.summary}</p>
-      <ul class="ticks"><li>Connects to the recruitment platform you already use</li><li>Shows the evidence behind every suggestion</li><li>Leaves the choice with the recruiter</li></ul>
+  <section class="band" data-mark="5"><div class="wrap feature">
+    <div class="stack"><h2>{product.data.name}</h2><Status status={product.data.status} /><p class="lead">{product.data.summary}</p>
+      <ul class="ticks"><li>Designed to connect to the recruitment platform you already use</li><li>Designed to show the evidence behind every suggestion</li><li>Leaves the choice with the recruiter</li></ul>
       <p class="actions"><a class="btn" href={`/products/${product.id}/`}>Read about the engine</a><a class="btn line" href={`/products/${product.id}/#demo`}>Ask about a pilot</a></p></div>
     <EngineConcept />
   </div></section>
 
-  <section class="band" data-ground="sand"><div class="wrap split">
-    <div><h2>Advice you can act on</h2><p class="lead">Consultancy for organizations that hold data and want more from it, or have been offered AI and want a second opinion.</p>
-      <ul class="plain">{services.advisory.map((s) => <li><Icon name={s.icon} size={32} />{s.name}</li>)}</ul><a class="go" href="/advisory/">How our advisory work runs</a></div>
-    <div><h2>Training that ends in work</h2><p class="lead">Short courses and longer programmes, taught online, in person or both. Learners finish with something they made.</p>
-      <ul class="plain wide">{programmes.map((p) => <li><a href={`/academy/${p.id}/`}>{p.data.title}</a><span class="small muted">{p.data.duration.split(",")[0]}</span></li>)}</ul><a class="go" href="/academy/">All programmes</a></div>
-  </div></section>
-
-  <section class="band"><div class="wrap"><div class="cols"><h2>Where we can help</h2><p class="lead">Sectors where better evidence changes everyday decisions. For each one we have set out what we would look at first.</p></div>
+  <section class="band" data-ground="sand"><div class="wrap"><div class="cols"><h2>Where we can help</h2><p class="lead">Sectors where better evidence changes everyday decisions. For each one we have set out what we would look at first.</p></div>
     <ul class="sectors">{industries.map((i) => <li><a href={`/industries/#${i.id}`}><Icon name={i.icon} />{i.name}</a></li>)}</ul></div></section>
 
-  <section class="band" data-ground="forest"><div class="wrap cols top-align"><h2>Why work with AFRITIQ</h2><dl class="why">{why.map((w) => <div><dt>{w.h}</dt><dd>{w.p}</dd></div>)}</dl></div></section>
+  <section class="band" data-mark="6"><div class="wrap"><div class="head-row"><h2>Latest insights</h2><a class="go" href="/insights/">All articles</a></div>
+    <ul class="posts">{posts.map((p) => <li><a href={`/insights/${p.id}/`}><h3>{p.data.title}</h3><p>{p.data.summary}</p><p class="caption muted">{p.data.topic}, <time datetime={p.data.date.toISOString().slice(0, 10)}>{fmtDate(p.data.date)}</time></p></a></li>)}</ul></div></section>
 
-  <section class="band"><div class="wrap"><div class="head-row"><h2>Latest insights</h2><a class="go" href="/insights/">All articles</a></div>
-    <ul class="posts">{posts.map((p) => <li><a href={`/insights/${p.id}/`}><span class="small muted">{p.data.topic}</span><h3>{p.data.title}</h3><p>{p.data.summary}</p><time class="caption muted" datetime={p.data.date.toISOString().slice(0, 10)}>{fmtDate(p.data.date)}</time></a></li>)}</ul></div></section>
-
-  <section class="band ask" data-ground="mint"><div class="wrap split">
-    <div class="stack"><h2>Have a decision you want to improve?</h2><p class="lead">Tell us what it is and who makes it. We will reply with questions, and an honest view of whether we can help.</p><p><a class="btn" href="/advisory/#inquiry">Discuss a project</a></p></div>
-    <div class="stack"><h2>Want to build something together?</h2><p class="lead">We are open to universities, technology companies, public institutions and development organizations.</p><p><a class="btn line" href="/contact/?type=partnership#write">Propose a partnership</a></p></div>
-  </div></section>
+  <section class="band" data-ground="forest"><div class="wrap cols"><h2>Have a decision you want to improve?</h2><div class="stack"><p class="lead">Tell us what it is and who makes it. We will reply with questions, and an honest view of whether we can help.</p><p><a class="btn" href="/contact/">Start a conversation</a></p></div></div></section>
 </Base>
+<script>import "@/motion/home";</script>

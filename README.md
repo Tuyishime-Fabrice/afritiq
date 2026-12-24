@@ -1,7 +1,7 @@
 # AFRITIQ corporate website
 
-The public site for AFRITIQ Technologies: company, Labs, Advisory, Academy, products, insights and contact.
-29 pages, prebuilt to plain HTML. Only the form address (`/api/inquiry/`) runs on a server.
+The public site for AFRITIQ Technologies: AI solutions, AI-powered websites, consultancy, twelve trainings, products, insights and contact.
+34 pages, prebuilt to plain HTML. Only the form address (`/api/inquiry/`) runs on a server.
 
 ## Run it on your computer
 
@@ -22,12 +22,14 @@ In development, forms print the message in the terminal instead of sending it.
 |---|---|
 | Articles | `src/content/insights/` |
 | Products and their stage | `src/content/products/` |
-| Academy programmes | `src/content/programmes/` |
+| The twelve trainings | `src/content/trainings/` |
 | Training dates | `src/data/intakes.json` (empty until real dates are confirmed) |
 | Contact details, social links | `src/data/site.json` |
 | Services and industries | `src/data/services.json`, `src/data/industries.json` |
 
 A product's `status` is `development`, `pilot` or `launched`. The site shows the matching label everywhere, so change it only when it is true.
+
+There are always twelve trainings, because each one has two of the 24 rays and a picture of its own. Their texts can be edited, but the editor adds and removes none.
 
 People who do not write code can edit all of this except services and industries at `/admin/`. To switch the editor on:
 
@@ -36,8 +38,25 @@ People who do not write code can edit all of this except services and industries
 3. Each editor signs in with **Sign In Using Access Token**: a fine-grained GitHub token limited to this repository, with "Contents: read and write".
 4. Each save is a commit. Rebuild the site after a commit (see Deploy).
 
-Before you publish, fill in the text in [square brackets]. To find it: `grep -rn "\[[A-Z]" src/data src/pages`.
+Before you publish, fill in the text in [square brackets]. `docs/open-points.md` lists it. To find it in the files: `grep -rn "\[[A-Z]" src/data src/pages src/content`.
 When the contact details are final, set `contactDetailsConfirmed` to `true` in `src/data/site.json`.
+
+## The movement
+
+The 24 bars of the logo draw everything that moves. There is no animation library, and no picture is loaded for it.
+
+| File in `src/motion/` | What it does |
+|---|---|
+| `bars.ts` | The engine: the exact rays of the logo, flight, depth, weight, colour |
+| `pictures.ts` | The pictures of the story: network, website with its AI chatbot, chart, steps, clock, wheel |
+| `worlds.ts` | One small scene for each training, in the order of the trainings |
+| `story.ts` | Home: reads how far the page is scrolled and shows the bars for that place. It never moves the page |
+| `dial.ts`, `scene.ts` | The training dial and the scene beside it |
+| `stills.ts` | The still versions, drawn by the same code while the site is built |
+| `stage.ts` | The canvas: draws only while something changes, sleeps off the screen, steps down on slow phones |
+| `reader.ts`, `moves.ts` | The emblem in the corner, the icon in the browser tab, and the switch for movement |
+
+Visitors who ask their device for less motion, very old browsers and browsers without scripts get the still versions. Everybody can change this at the foot of every page.
 
 ## Settings
 
@@ -57,11 +76,13 @@ Without an email key the forms say plainly that they are not connected and show 
 
 ```bash
 npm run check                               # types
-npm test                                    # form rules
+npm test                                    # form rules, and the emblem compared with the logo file
 npm run build && npm run test:e2e           # in a real browser
 ```
 
-The browser tests cover accessibility (axe, WCAG 2.2 AA), layout at 360, 768 and 1280 pixels, every internal link, all forms with and without JavaScript, delivery failures, the spam checks, and use behind an HTTPS proxy. They use Playwright's browser: `npx playwright install chromium`, or set `BROWSER_CHANNEL=chrome` to use an installed Chrome.
+The browser tests cover accessibility (axe, WCAG 2.2 AA), layout at 360, 768 and 1280 pixels, every internal link, all forms with and without JavaScript, delivery failures, the spam checks, and use behind an HTTPS proxy. They also scroll through the story on Home, turn the dial in every way a visitor can, switch movement off, and weigh the scripts of Home (at most 150 KB).
+
+They run in five parts side by side. To run one part: `PART=motion npm run test:e2e` (`pages-1`, `pages-2`, `facts`, `forms` or `motion`). They use Playwright's browser: `npx playwright install chromium`, or set `BROWSER_CHANNEL=chrome` to use an installed Chrome, or `BROWSER_PATH` to name the program.
 
 ## Deploy
 
@@ -75,6 +96,7 @@ The browser tests cover accessibility (axe, WCAG 2.2 AA), layout at 360, 768 and
 
 - The form limit (20 messages in 10 minutes per visitor) is kept in memory. That is enough for one server.
 - `public/admin/` contains Sveltia CMS 5.21.1. To update it, replace the files with those from the `dist` folder of the npm package `@sveltia/cms`, without the `.map` files.
-- `preview/` is a static copy for sharing a look at the design. It is made by `tools/make-preview.mjs` and is not needed on the server.
+- The addresses of the earlier website (`/solutions/`, `/advisory/`, `/academy/` and its eight programmes) lead on to the new pages. The list is in `astro.config.mjs`.
+- `preview/` is a static copy for sharing a look at the design, at computer and phone size side by side. It is made by `npm run build && node tools/make-preview.mjs` and is not needed on the server.
 
 Not tested yet, because they need your accounts: delivery through a live Resend or Brevo account (tested against a stand-in), saving from `/admin/` to GitHub (the editor opens and reads its configuration), and visitor statistics.
