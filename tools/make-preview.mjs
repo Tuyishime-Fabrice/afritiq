@@ -6,7 +6,7 @@ const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); r
 // What a preview does not need: the editor, files for search engines, and the pages that only lead on from an old address.
 for (const x of ["admin", "robots.txt", "_headers", "sitemap-0.xml", "sitemap-index.xml", "insights/rss.xml", "og", "site.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "brand/email"]) rmSync(path.join(site, x), { recursive: true, force: true });
 for (const f of walk(site)) if (f.endsWith(".html") && /http-equiv="refresh"/i.test(readFileSync(f, "utf8"))) rmSync(f);
-const note = `<script>(()=>{const real=window.fetch;window.fetch=(u,o)=>String(u).includes("api/inquiry")?Promise.resolve(new Response(JSON.stringify({ok:false,message:"This is a preview, so nothing was sent. The form delivers by email once the site is hosted."}))):real(u,o);try{sessionStorage.removeItem("afritiq.opening")}catch{}})()</script>`;
+const note = `<script>(()=>{const real=window.fetch;window.fetch=(u,o)=>String(u).includes("api/inquiry")?Promise.resolve(new Response(JSON.stringify({ok:false,message:"This is a preview, so nothing was sent. The form delivers by email once the site is hosted."}))):real(u,o);try{sessionStorage.removeItem("afritiq.opening")}catch{}})()</script><style>@media(max-width:40rem){html{scrollbar-width:none}}</style>`; // a phone shows no scrollbar
 const missing = new Set();
 for (const f of walk(site)) {
   const up = "../".repeat(path.relative(site, f).split(path.sep).length - 1) || "./";
