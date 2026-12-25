@@ -1,0 +1,8 @@
+---
+/** The emblem as a mark. `k`: the two rays that belong to training number `k` (from 0) on the dial are lit. `n`: the first `n` rays are lit, for how far
+    somebody has come. A page that shows marks has <Marks /> once. */
+import "@/styles/mark.css"; import { emblem } from "@/lib/rays";
+interface Props { k?: number; n?: number }
+const { k, n = 0 } = Astro.props, rays = emblem(100), on = k == null ? Array.from({ length: n }, (_, i) => i) : [2 * k, 2 * k + 1];
+---
+<svg class="mark" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#ring24" x="-100" y="-100" width="200" height="200" />{on.map((i) => <polygon points={rays[(i + 18) % 24]} />)}</svg>

@@ -124,6 +124,9 @@ export function clock(u: { x: number; y: number }, R: number, when: { h: number;
 }
 
 // ---------- the training dial ----------
+export const STEP = 30, OFF = 7.5;
+/** The wheel under the thumb: its rim fills the width, and only its top is seen. */
+export const above = (w: number) => { const r = clamp(w * 0.62, 236, 480); return { x: w / 2, y: r * 1.13 + 10, r, base: -90 }; };
 /** Half of a giant emblem. `turn` in degrees, `base` is the direction of its pointer (0 to the right, -90 upward), `on` how strongly each pair is lit. */
 export function wheel(g: { x: number; y: number; r: number; base: number }, turn: number, lit_: RGB, rest: RGB, tilt = 0, grow = 1): Bar[] {
   return all((i) => {

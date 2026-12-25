@@ -1,0 +1,2 @@
+/* The mark of a training: two lit rays in the emblem */
+.marks{position:absolute} .mark{display:block;width:3.25rem;height:3.25rem;flex:none;overflow:visible} .mark use{fill:var(--stone)} .mark polygon{fill:var(--mark)} [data-ground="forest"] .mark use{fill:#2A6B43} [data-ground="mint"] .mark use{fill:#8FC7A6}

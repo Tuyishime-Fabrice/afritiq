@@ -4,7 +4,7 @@ import { all, bar, C, corners, draw, emblem, rad, svgPen, tint, weight, type Bar
 import { builds } from "./builds";
 import { calm } from "./filings";
 import { FRONTS, frontOver, inBox } from "./fronts";
-import { network, networkOver, networkWords, plan, planOver, planWords, steps, stepsOver, website, websiteWords } from "./pictures";
+import { above, network, networkOver, networkWords, OFF, plan, planOver, planWords, STEP, steps, stepsOver, website, websiteWords, wheel } from "./pictures";
 import { heap, ranks } from "./order";
 import { FIRST } from "@/lib/engine";
 import { parts } from "./divisions";
@@ -29,6 +29,8 @@ export const stairs = () => write(steps(u, 12), (pen) => stepsOver(pen, u, 1, 12
 export const world = (k: number) => { const w = worlds()[k], t = w.still || w.tale; w.settle?.(); return write(w.bars(t, u, NOBODY), (pen) => w.over?.(pen, t, u, 1, NOBODY), w.words?.(t, 1, NOBODY)); };
 /** The picture of sector number `k`, three bars, on a square of 200. */
 export const sector = (k: number, onForest = false) => { const pen = svgPen(); draw(pen, onForest ? three({ x: 0, y: 0, s: 100 }, k, C.moss, C.emerald) : three({ x: 0, y: 0, s: 100 }, k)); return pen.toString(); };
+/** The dial seen from above, turned to training number `k`, on a box of 1000 by 210. */
+export const turned = (k: number) => write(wheel(above(1000), -(STEP * k + OFF), C.emerald, C.moss).filter((b) => b.y < 260 && b.x > -80 && b.x < 1080));
 /** The 212 applications of the product concept, on a box of 720 by 120. */
 export const applicants = () => { const pen = svgPen(); draw(pen, field(FIRST, 720, 120)); return pen.toString(); };
 /** Three divisions, eight rays each, a little apart. */

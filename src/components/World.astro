@@ -1,0 +1,9 @@
+---
+/** The place of a small world: the picture, and below it the controls to pause it and to take part. Scripts: src/motion/taking.ts. */
+import "@/styles/world.css"; import { speak } from "@/copy"; import { W } from "@/copy/live";
+const d = speak(Astro).t.training.dial, ways = ([["ArrowLeft", -90], ["ArrowUp", 0], ["ArrowDown", 180], ["ArrowRight", 90]] as const).map(([key, turn], i) => [d.ways[i], key, turn] as const);
+---
+<div class="world" data-ground="forest" aria-hidden="true"><canvas></canvas><div class="signs"></div><slot /></div>
+<div class="part small"><button type="button" class="quiet" data-again>{W.pause}</button><span class="hint muted"></span>
+  <label class="pull" hidden><span class="sr-only">{d.late}</span><input type="range" min="0" max="10" value="0" /><output>{W.onTime}</output></label>
+  <div class="steer" role="group" aria-label={d.steer} hidden>{ways.map(([name, key, turn]) => <button type="button" class="quiet" data-way={key} aria-label={name}><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 12.6 10 6.6l6 6" transform={`rotate(${turn} 10 10)`} fill="none" stroke="currentColor" stroke-width="2.6" /></svg></button>)}</div></div>

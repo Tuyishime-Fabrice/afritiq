@@ -1,0 +1,6 @@
+---
+/** Words on the departure board, one letter per flap. `n` is how many flaps the line has. The words are there as a whole too, for screen readers and for copying. */
+interface Props { text: string; n: number; class?: string }
+const { text, n, class: c } = Astro.props;
+---
+<span class:list={["flaps", c]} data-n={n}><span class="sr-only">{text}</span><span class="cells" aria-hidden="true">{text ? text.split(" ").map((w) => <span>{[...w].map((l) => <i>{l}</i>)}</span>) : <span><i></i></span>}</span></span>

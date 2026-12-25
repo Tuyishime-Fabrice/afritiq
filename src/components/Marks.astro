@@ -1,0 +1,5 @@
+---
+/** The 24 rays, once per page, for all the marks on it. */
+import { emblem } from "@/lib/rays";
+---
+<svg width="0" height="0" class="marks" aria-hidden="true"><symbol id="ring24" viewBox="-100 -100 200 200">{emblem(100).map((p) => <polygon points={p} />)}</symbol></svg>
