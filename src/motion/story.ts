@@ -25,8 +25,12 @@ export function story(root: HTMLElement, dial: Dial) {
   let q = 0, thought = -1;
 
   function measure() {
-    const here = root.getBoundingClientRect(), H = innerHeight; top = here.top + scrollY; keys = [];
-    acts.forEach((a, i) => { const pin = parseFloat(getComputedStyle(says[i]).top) || 0, from = a.offsetTop - pin; if (i) keys.push(from, Math.max(a.offsetTop + a.offsetHeight - pin - says[i].offsetHeight, from + 1)); else keys.push(H * 0.02 - top); });
+    const here = root.getBoundingClientRect(), H = innerHeight, head = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; top = here.top + scrollY; keys = [];
+    acts.forEach((a, i) => {
+      const pin = parseFloat(getComputedStyle(says[i]).top) || 0, from = a.offsetTop - pin, end = Math.max(a.offsetTop + a.offsetHeight - pin - says[i].offsetHeight, from + 1); if (!i) return void keys.push(H * 0.02 - top); keys.push(from, end);
+      // A link to this service stops while its text still stands beside the finished picture. A long text on a phone stands there for less.
+      a.style.setProperty("--land", `${Math.round(pin - head - (end - from) * (i === acts.length - 1 ? 0.5 : 0.9))}px`);
+    });
     keys.push(Math.max(dial.box.getBoundingClientRect().bottom - here.top - H * 1.04, keys[keys.length - 1] + 1));
     const [f, b] = seats.map((e) => ({ x: e.offsetLeft + e.offsetWidth / 2, y: e.offsetTop + e.offsetHeight / 2, w: e.offsetWidth, h: e.offsetHeight }));
     first = { x: f.x, y: f.y, r: Math.min(f.w * 0.49, f.h * 0.49) }; u = { x: b.x, y: b.y, s: Math.min(b.w / 2.86, b.h / 1.98) }; R = Math.min(b.w * 0.48, b.h * 0.48); shade = narrow.matches ? { x: -1, y: b.y + b.h / 2 } : { x: b.x - b.w / 2, y: -1 };

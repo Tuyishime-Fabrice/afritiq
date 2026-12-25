@@ -74,7 +74,8 @@ if (root) {
   const bubble = (who: "me" | "it", text: string) => { const p = el("p", `say ${who}`), name = el("span", "sr-only", who === "me" ? say.you : say.assistant); p.append(name, text); talk.append(p); return p; };
   /** Three short bars step on the spot while the answer is on its way. */
   function answer(text: string, then?: (p: HTMLElement) => void) { const wait = el("p", "say it wait"); wait.setAttribute("aria-hidden", "true"); wait.append(el("i", ""), el("i", ""), el("i", "")); talk.append(wait); if (moves()) { pulse = 0; s.wake(); } setTimeout(() => { if (!wait.isConnected) return; wait.remove(); const p = bubble("it", text); then?.(p); }, moves() ? 720 : 0); }
-  function begin() { talk.replaceChildren(); asks.replaceChildren(...kinds[kind].chat.map((c) => { const b = press(c.q, () => ask(c, b)); b.dataset.w = "box"; return b; })); body.scrollTop = 0; nav.querySelectorAll(".here").forEach((n) => n.classList.remove("here")); owner.replaceChildren(); none.hidden = false; }
+  /** A new conversation. The list of what the owner sees keeps its height, so that nothing below it moves. */
+  function begin() { const list = owner.parentElement!; list.style.minHeight = `${list.offsetHeight}px`; talk.replaceChildren(); asks.replaceChildren(...kinds[kind].chat.map((c) => { const b = press(c.q, () => ask(c, b)); b.dataset.w = "box"; return b; })); body.scrollTop = 0; nav.querySelectorAll(".here").forEach((n) => n.classList.remove("here")); owner.replaceChildren(); none.hidden = false; }
   function ask(c: Sample, b: HTMLButtonElement) {
     b.remove(); const q = bubble("me", c.q), row = el("li", c.kind), line = el("span", "small", c.kind === "page" ? `${say.from} ${kinds[kind].nav[c.page ?? 0]}` : c.kind === "pass" ? say.gap : say.waiting); down(q); none.hidden = true;
     answer(c.a, (p) => {

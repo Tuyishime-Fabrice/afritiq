@@ -26,6 +26,15 @@ for (const [what, size] of [["computer", OLD], ["phone", PHONE]]) await step(`th
   assert.ok(await g.locator(".wheel.away").count(), "the dial waits for the bars"); await to(g, 9); await g.waitForFunction(() => !document.querySelector(".wheel.away")); assert.ok((await paint(g, ".wheel canvas")) > 20, "the wheel has landed"); assert.equal(await paint(g, SKY), 0, "and the story has handed it over");
   await to(g, 1.9); assert.ok(await g.locator(".wheel.away").count(), "backwards the wheel leaves again"); assert.ok((await paint(g, SKY)) > 8); await to(g, 0); assert.ok((await paint(g, SKY)) > 30, "and is the emblem again");
 });
+await step("a link to a service stops at its heading, beside the finished picture, on every size of screen", async () => {
+  const bad = []; await Promise.all([["computer", {}], ["phone", PHONE], ["small phone", { ...PHONE, viewport: { width: 360, height: 640 } }], ["tablet", { ...PHONE, viewport: { width: 820, height: 1180 } }]].map(async ([what, size]) => {
+    const g = await tab(size); for (const id of ["press", "ai-solutions", "ai-websites", "consultancy", "training"]) {
+      await g.goto("about:blank"); await g.goto(BASE + (id === "press" ? "/" : "/#" + id)); if (id === "press") { await g.waitForTimeout(300); await g.getByRole("link", { name: "See what we do" }).click(); }
+      await g.waitForFunction(() => { const y = scrollY, same = y > 100 && y === window.y0; window.y0 = y; return same; }, null, { polling: 300 });
+      const r = await g.evaluate((id) => { const h = document.getElementById(id).querySelector("h2").getBoundingClientRect(), low = (q) => { const e = document.querySelector(q).getBoundingClientRect(); return e.height ? e.bottom : 0; }; return { from: Math.round(h.top - Math.max(low(".top"), low(".cover"))), to: Math.round(innerHeight - h.bottom) }; }, id === "press" ? "ai-solutions" : id);
+      if (r.from < 0 || r.to < 0) bad.push(`${id} on a ${what}: the heading is hidden (${r.from} above, ${r.to} below)`); } }));
+  assert.deepEqual(bad, []);
+});
 await step("the network answers three questions, by mouse and by key", async () => {
   const g = await tab(OLD); await g.goto(BASE + "/"); await to(g, 1.3); const answers = new Set([await g.locator(".answer").innerText()]);
   await g.getByRole("button", { name: "Who should read this letter?" }).click(); answers.add(await g.locator(".answer").innerText()); await g.getByRole("button", { name: "Will we run out before Friday?" }).focus(); await g.keyboard.press("Enter"); answers.add(await g.locator(".answer").innerText()); assert.equal(answers.size, 3); assert.equal(await g.locator('[data-ask][aria-pressed="true"]').innerText(), "Will we run out before Friday?");
