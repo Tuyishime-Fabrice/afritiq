@@ -1,0 +1,17 @@
+---
+/** Ask AFRITIQ. The page comes with the training finder, which needs no AI. If the assistant is switched on, it takes the finder's place before anybody gets there. */
+import "@/styles/ask.css"; import Finder from "./Finder.astro"; import Still from "./Still.astro"; import { lit } from "@/motion/stills"; import { speak } from "@/copy";
+const { lang, t, to } = speak(Astro), a = t.ask;
+const words = { you: a.you, it: a.it, from: a.from, unknown: a.unknown, then: a.then, contact: a.contact, thinking: a.thinking, failed: a.failed, limit: a.limit, long: a.long, empty: a.empty, carried: a.carried, lang, person: to("/contact/?type=general#write") };
+---
+<section class="band" data-ground="sand" id="ask" data-ask><div class="wrap">
+  <div data-finder-place><Finder /></div>
+  <div class="asking" data-live hidden>
+    <div class="ask-say"><h2>{a.h}</h2><p class="lead">{a.lead}</p><ul class="ticks">{a.rules.map((r) => <li>{r}</li>)}</ul><div class="ask-ring" data-ground="forest"><div class="ring-seat"><canvas aria-hidden="true"></canvas><Still art={lit(24, true)} round /></div><p class="small">{a.ring}</p></div></div>
+    <div class="ask-box"><div class="ask-log" role="log" aria-live="polite" tabindex="0" aria-label={a.h}><div class="ask-try"><p class="small muted">{a.try}</p>{a.examples.map((e) => <button type="button" class="ask-example" data-example>{e}</button>)}</div></div>
+      <form class="ask-form" novalidate><div class="field"><label for="ask-q">{a.label}</label><textarea id="ask-q" rows="2" maxlength="500" aria-describedby="ask-hint"></textarea><p class="hint" id="ask-hint">{a.hint}</p><p class="err" role="alert"></p></div>
+        <p class="actions"><button class="btn">{a.send}</button><button type="button" class="btn line" data-stop hidden>{a.stop}</button><button type="button" class="btn line" data-pass hidden>{a.pass}</button><button type="button" class="quiet small" data-clear hidden>{a.clear}</button></p></form></div>
+  </div>
+  <script type="application/json" is:inline data-ask-words set:html={JSON.stringify(words).replace(/</g, "\\u003c")} />
+</div></section>
+<script>import "@/motion/ask";</script>

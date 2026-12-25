@@ -29,5 +29,7 @@ const offers = await products(lang), courses = await trainings(lang), show = (k:
       msg.required = ["general", "partnership"].includes(sel.value); f.querySelector<HTMLElement>("[data-optional]")!.hidden = msg.required;
       const org = f.elements.namedItem("organization") as HTMLInputElement; org.required = sel.value === "partnership"; f.querySelector<HTMLElement>("[data-org-optional]")!.hidden = org.required; };
     sel.addEventListener("change", sync); sync();
+    // a conversation with the assistant that the visitor wants to send to a person: they can read and change it first
+    try { const was = sessionStorage.getItem("afritiq.carried"), m = f.elements.namedItem("message") as HTMLTextAreaElement; if (was && !m.value) { m.value = was; m.rows = 12; } sessionStorage.removeItem("afritiq.carried"); } catch { /* private windows may refuse storage */ }
   });
 </script>}

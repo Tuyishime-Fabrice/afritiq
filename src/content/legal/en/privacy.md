@@ -11,7 +11,15 @@ This page explains what happens to information you give AFRITIQ Technologies thr
 
 **When you sign up for articles:** your email address.
 
+**When you ask our assistant:** your question and up to three questions and answers before it. They go to our AI provider so that it can answer, and we neither store nor log them. The conversation reaches our staff only if you send it to us yourself. Please leave personal and confidential details out of your questions.
+
+**When you use the training finder:** nothing. Your answers stay in your browser.
+
 **When you simply read the site:** we do not set advertising or tracking cookies. If visitor statistics are switched on, they count pages viewed and do not identify you.
+
+## What stays on your device
+
+Your browser remembers whether you switched movement off, and, until you close the tab, that you have seen the opening of our home page, a consultation request you have not finished, and a conversation you are taking to the contact form. You can delete all of this in the settings of your browser.
 
 ## Why we use it
 
@@ -19,7 +27,7 @@ We use form details to answer you and, if you become a client, to prepare our wo
 
 ## Who sees it
 
-Messages reach the AFRITIQ staff responsible for that subject. They travel through our email service provider, [provider name], which processes them on our behalf in [country]. We do not sell personal information.
+Messages reach the AFRITIQ staff responsible for that subject. They travel through our email service provider, [provider name], which processes them on our behalf in [country]. Questions to the assistant go to our AI provider, [AI provider name], in [country], which may keep them for [retention period] to prevent misuse. We do not sell personal information.
 
 ## How long we keep it
 

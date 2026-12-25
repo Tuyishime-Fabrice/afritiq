@@ -1,0 +1,6 @@
+---
+/** The ring beside a form. Every finished field lights two of its 24 rays, and sending the form fires the ignition. */
+import Still from "../Still.astro"; import { lit } from "@/motion/stills"; import { speak } from "@/copy";
+const { t } = speak(Astro);
+---
+<div class="form-ring" data-form-ring data-ground="forest"><div class="ring-seat"><canvas aria-hidden="true"></canvas><Still art={lit(0, true)} round /></div><p class="small">{t.forms.rays}</p></div>

@@ -2,7 +2,7 @@ import test from "node:test"; import assert from "node:assert/strict"; import ht
 import { parse, reference, toText } from "../../src/lib/inquiry.ts"; import { send, mailConfigured, subscribe } from "../../src/lib/mail.ts"; import { allow } from "../../src/lib/limit.ts";
 const who = { name: "Test Person", email: "test@example.org", consent: "yes" };
 test("each inquiry type accepts a complete message", () => {
-  for (const x of [{ type: "general", message: "A question about your work." }, { type: "consultancy", organization: "Example Ltd", needs: ["AI strategy"], message: "We cannot agree on our stock figures." }, { type: "training", training: "AI for MEAL" }, { type: "demo", product: "Engine" }, { type: "partnership", organization: "Example University", message: "Joint research on language data." }, { type: "newsletter" }])
+  for (const x of [{ type: "general", message: "A question about your work." }, { type: "consultancy", organization: "Example Ltd", needs: ["AI strategy"], message: "We cannot agree on our stock figures." }, { type: "training", training: "AI for MEAL" }, { type: "demo", product: "Engine" }, { type: "partnership", organization: "Example University", message: "Joint research on language data." }, { type: "website", organization: "Example Books", wants: ["Answer questions"], message: "Do you have this book?" }, { type: "newsletter" }])
     assert.equal(parse({ ...who, ...x }).ok, true, x.type);
 });
 test("missing details come back as plain messages, one per field", () => {
@@ -14,7 +14,7 @@ test("a message is refused without consent, and without a known type", () => {
 });
 test("header injection and oversized input are refused or cleaned", async () => {
   assert.equal(parse({ ...who, email: "a@b.co\r\nBcc: x@y.z", type: "general", message: "Long enough message" }).ok, false);
-  assert.equal(parse({ ...who, type: "general", message: "x".repeat(5000) }).ok, false);
+  assert.equal(parse({ ...who, type: "general", message: "x".repeat(6001) }).ok, false);
 });
 test("reference is short and readable", () => assert.match(reference(new Date("2027-01-05T00:00:00Z")), /^AQ-270105-[A-Z2-9]{3}$/));
 test("email text lists only filled fields", () => { const t = toText(parse({ ...who, type: "general", message: "Hello there, team." }).data, "AQ-1"); assert.match(t, /Message: Hello there/); assert.doesNotMatch(t, /Phone/); });

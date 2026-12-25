@@ -1,5 +1,5 @@
 ---
-import Base from "@/layouts/Base.astro"; import InquiryForm from "@/components/form/InquiryForm.astro"; import Still from "@/components/Still.astro"; import { lit } from "@/motion/stills"; import { site } from "@/lib/site"; import { everyLanguage, speak } from "@/copy";
+import Base from "@/layouts/Base.astro"; import InquiryForm from "@/components/form/InquiryForm.astro"; import FormRing from "@/components/form/FormRing.astro"; import { site } from "@/lib/site"; import { everyLanguage, speak } from "@/copy";
 export const getStaticPaths = everyLanguage;
 const { t } = speak(Astro), c = t.contact, days = site.replyWithinWorkingDays;
 ---
@@ -7,7 +7,7 @@ const { t } = speak(Astro), c = t.contact, days = site.replyWithinWorkingDays;
   <section class="page-hero slim"><div class="wrap"><h1>{c.h}</h1><p class="lead">{c.lead}{days > 0 && c.reply(days)}</p></div></section>
   <section class="band flush-top" id="write"><div class="wrap form-split wide-left"><InquiryForm id="m" />
     <aside class="contact-side stack-lg">
-      <div class="form-ring" data-form-ring data-ground="forest"><div class="ring-seat"><canvas aria-hidden="true"></canvas><Still art={lit(0, true)} round /></div><p class="small">{t.forms.rays}</p></div>
+      <FormRing />
       <div><h2>{c.direct}</h2><dl class="small">{site.departments.map((d) => <div><dt>{c.departments[d.type]}</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div>)}</dl></div>
       <div><h2>{c.details}</h2><address class="small">{site.name}<br />{site.contact.address}<br />{site.contact.phone}<br />{site.contact.hours}<br />{site.contact.registration}</address>{!site.contactDetailsConfirmed && <p class="caption muted">{c.open}</p>}</div></aside></div></section>
 </Base>

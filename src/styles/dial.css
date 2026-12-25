@@ -2,7 +2,6 @@
 .dial{position:relative}
 .dial-head h2{font-size:clamp(1.55rem,1.25rem + 1.2vw,2.25rem)} .dial-head .how{margin-top:.5rem} .how .slim{display:none}
 .twelve{list-style:none;margin:0;padding:0} .twelve h3 a{color:var(--heading);text-decoration:none} .twelve h3 a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
-.dial .quiet{min-height:2.75rem;padding:.4rem 1.05rem;border:1.5px solid var(--field-line);border-radius:var(--r-pill);background:none;color:var(--heading);font-weight:600;cursor:pointer;white-space:nowrap} .dial .quiet:hover{border-color:var(--heading)}
 :root:not(.js) .dial{padding:var(--section) max(1.25rem,50vw - 38rem)} :root:not(.js) .dial>:is(.wheel,.world,.part,.turn),:root:not(.js) .dial .how{display:none}
 :root:not(.js) .twelve{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:var(--s7) var(--s6);margin-top:var(--s7)} :root:not(.js) .twelve>li{display:grid;gap:.6rem;align-content:start} :root:not(.js) .twelve .still{background:var(--forest);padding:.8rem;margin-bottom:.5rem}
 /* with scripts */

@@ -76,5 +76,5 @@ a{color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:.07em
 .meter{height:.4rem;background:var(--line);overflow:hidden} .meter>span{display:block;height:100%;background:var(--mark)}
 /* ---------- tables ---------- */
 .table-wrap{position:relative;overflow-x:auto} .table{width:100%;border-collapse:collapse;font-size:var(--t-small);font-variant-numeric:tabular-nums} .table th{text-align:left;font-weight:600;color:var(--heading);padding:.7rem 1rem .7rem 0;border-bottom:2px solid var(--heading);white-space:nowrap} .table td{padding:.8rem 1rem .8rem 0;border-bottom:1px solid var(--line);vertical-align:top} .table .num{text-align:right}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){:root:not(.live),:root:not(.live) *,:root:not(.live) *::before,:root:not(.live) *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{[data-ground="forest"]{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

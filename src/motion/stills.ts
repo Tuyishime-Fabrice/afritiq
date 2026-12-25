@@ -3,6 +3,7 @@
 import { all, bar, C, corners, draw, emblem, rad, svgPen, tint, weight, type Bar, type Pen, type Word } from "./bars";
 import { builds } from "./builds";
 import { calm } from "./filings";
+import { FRONTS, frontOver, inBox } from "./fronts";
 import { network, networkOver, networkWords, plan, planOver, planWords, steps, stepsOver, website, websiteWords } from "./pictures";
 import { FIRST } from "@/lib/engine";
 import { parts } from "./divisions";
@@ -40,3 +41,5 @@ export const build = (k: number) => { const b = builds()[k]; return write(b.bars
 export const iron = () => { const pen = svgPen(); draw(pen, calm(1440, 640, 56, { x: 1080, y: 320, k: 1 }, 640).sort((a, b) => a.c[0] - b.c[0])); return pen.toString(); };
 /** The rim of the lens: 23 short bars, and the 24th is its handle. The glass has a radius of 100. */
 export const rim = () => write(all((i) => { const a = rad(i * 15), long = i === 3 ? 74 : 13; return bar(Math.cos(a) * (105 + long / 2), Math.sin(a) * (105 + long / 2), a, long, i === 3 ? 13 : weight(i * 15) * 92, i === 3 ? C.fern : C.forest); }));
+/** The picture on the website that builds itself. */
+export const front = (k: number) => { const u = inBox(0, 0, 349, 148); return write(FRONTS[k](u), (pen) => frontOver(pen, u, k)); };

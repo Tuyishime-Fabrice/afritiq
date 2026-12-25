@@ -1,0 +1,17 @@
+---
+/** The training finder: three questions, one or two suggestions, no AI. Without scripts it is a short list that says which training fits which work. */
+import "@/styles/ask.css"; import Still from "./Still.astro"; import { lit } from "@/motion/stills"; import { speak } from "@/copy"; import { trainings } from "@/lib/content"; import { suggest } from "@/lib/finder";
+const { lang, t, to } = speak(Astro), f = t.ask.finder, all = await trainings(lang), q = f.questions;
+const list = all.map((e) => ({ id: e.data.scene, name: e.data.name, who: t.training.for(e.data.audience), sum: e.data.summary, href: to(`/training/${e.slug}/`) })), of = (id: string) => list.find((e) => e.id === id)!;
+const words = { trainings: list, questions: q, fits: f.fits, also: f.also, because: f.because, see: f.see };
+---
+<div class="asking" data-finder>
+  <div class="ask-say"><h2>{f.h}</h2><p class="lead finder-lead">{f.lead}</p><div class="ask-ring" data-ground="forest"><div class="ring-seat"><canvas aria-hidden="true"></canvas><Still art={lit(24, true)} round /></div><p class="small">{f.ring}</p></div></div>
+  <div class="ask-box">
+    {q.map((x, i) => <div class="quiz" data-q={i} hidden={i > 0}><p class="small muted">{f.of(i + 1)}</p><h3 tabindex="-1">{x.q}</h3><div class="answers">{Object.entries(x.o).map(([key, text]) => <button type="button" data-a={key} aria-pressed="false">{text}</button>)}</div>{i > 0 && <p><button type="button" class="quiet small" data-back>{f.back}</button></p>}</div>)}
+    <div class="fits" data-fits tabindex="-1" hidden></div><p data-again hidden><button type="button" class="btn line sm">{f.again}</button></p>
+    <div class="finder-plain"><p>{f.list}</p><dl class="lines">{Object.entries(q[0].o).map(([key, text]) => <div><dt>{text}</dt><dd><a href={of(suggest([key])[0].id).href}>{of(suggest([key])[0].id).name}</a></dd></div>)}</dl></div>
+  </div>
+  <script type="application/json" is:inline data-finder-words set:html={JSON.stringify(words).replace(/</g, "\\u003c")} />
+</div>
+<script>import "@/motion/finder";</script>

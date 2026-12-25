@@ -16,6 +16,7 @@
     "test:e2e": "node tests/e2e/run.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@astrojs/node": "^11.2.2",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",

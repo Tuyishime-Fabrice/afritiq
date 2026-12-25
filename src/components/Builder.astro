@@ -1,0 +1,25 @@
+---
+/** The website that builds itself. The title of the page stands beside it (slot). Without scripts the website stands there finished, with its first question answered. */
+import Still from "./Still.astro"; import { front } from "@/motion/stills"; import { speak } from "@/copy";
+const { t } = speak(Astro), { builder: b, kinds } = t.websites, k = kinds[0], c = k.chat[0];
+const say = { sample: b.sample, unnamed: b.unnamed, phone: b.phone, computer: b.computer, yes: b.yes, no: b.no, thanks: b.thanks, fine: b.fine, passed: b.passed, from: b.from, gap: b.gap, offers: b.offers, refused: b.refused, waiting: b.waiting, built: b.built("{name}", "{kind}"), shown: b.shown, you: `${t.ask.you}: `, assistant: `${b.assistant}: ` };
+---
+<div class="web" data-web>
+  <div class="web-say"><slot /></div>
+  <form class="web-form" novalidate>
+    <div class="web-intro"><h2>{b.h}</h2><p>{b.p}</p></div>
+    <div class="field"><label for="site-name">{b.name}</label><div class="web-name"><input id="site-name" name="site-name" maxlength="28" autocomplete="organization" placeholder={b.sample} /><button class="btn">{b.build}</button></div></div>
+    <fieldset><legend>{b.sector}</legend><div class="picks">{kinds.map((n, i) => <label class="pick"><input type="radio" name="site-kind" value={n.id} checked={!i} autocomplete="off" /><span>{n.name}</span></label>)}</div></fieldset>
+  </form>
+  <div class="web-show">
+    <div class="web-stage"><div class="sheet"><i class="s-line"></i><i class="s-chat"></i></div>
+      <div class="mini"><div class="m-top"><p class="m-name" data-w="dark">{b.sample}</p><ul class="m-nav">{k.nav.map((n, i) => <li data-w="mid" class:list={{ here: i === c.page }}>{n}</li>)}</ul><svg class="m-menu" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1.5h20M0 7h20M9 12.5h11" /></svg></div>
+        <div class="m-text"><p class="m-h" data-w="dark">{k.h}</p><p class="m-p" data-w="mid">{k.p}</p><p class="m-b" data-w="box">{k.b}</p></div><div class="m-pic"><Still art={front(0)} box="0 0 349 148" /></div></div>
+      <div class="m-chat"><p class="m-who" data-w="dark">{b.assistant}</p><div class="m-body"><p class="m-hello" data-w="mid">{b.hello} <span class="m-name">{b.sample}</span>.</p><div class="m-talk" role="log" aria-live="polite"><p class="say me"><span class="sr-only">{say.you}</span>{c.q}</p><p class="say it"><span class="sr-only">{say.assistant}</span>{c.a}<span class="m-src">{b.from} {k.nav[c.page ?? 0]}</span></p></div><div class="m-asks" role="group" aria-label={b.asks}></div></div></div>
+      <canvas aria-hidden="true"></canvas></div>
+    <p class="web-tools"><button type="button" class="btn line sm" data-fold>{b.phone}</button><a class="btn sm" href="#request" data-request>{b.request}</a></p>
+    <div class="web-owner"><h3>{b.owner}</h3><p class="small muted" data-none hidden>{b.ownerEmpty}</p><ul data-owner aria-live="polite"><li class="page"><b>{c.q}</b><span class="small">{b.from} {k.nav[c.page ?? 0]}</span></li></ul></div>
+    <p class="caption muted">{b.note}</p>
+  </div>
+  <p class="sr-only" role="status"></p><script type="application/json" is:inline data-kinds set:html={JSON.stringify({ kinds, say }).replace(/</g, "\\u003c")} />
+</div>

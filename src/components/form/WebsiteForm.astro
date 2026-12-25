@@ -1,0 +1,14 @@
+---
+/** The request for an AI-powered website. The builder above it fills in the name and the kind of business. */
+import Hidden from "./Hidden.astro"; import Consent from "./Consent.astro"; import { speak } from "@/copy";
+const { t } = speak(Astro), c = t.websites.form, p = t.forms.person, o = t.forms.optional;
+---
+<form class="form" action="/api/inquiry/" method="post" data-inquiry data-website novalidate><Hidden type="website" />
+  <div class="pair"><div class="field"><label for="w-org">{c.business}</label><input id="w-org" name="organization" autocomplete="organization" required minlength="2" data-msg={c.businessSay} /></div>
+    <div class="field"><label for="w-sector">{c.sector} <span class="muted">{o}</span></label><select id="w-sector" name="sector"><option value="">{t.forms.choose}</option>{[...t.websites.kinds.map((k) => k.name), c.other].map((n) => <option>{n}</option>)}</select></div></div>
+  <fieldset><legend>{c.wants} <span class="muted">{c.every}</span></legend><div class="picks">{c.options.map((n) => <label class="pick"><input type="checkbox" name="wants" value={n} /><span>{n}</span></label>)}</div></fieldset>
+  <div class="field"><label for="w-msg">{c.message}</label><textarea id="w-msg" name="message" rows="4" required minlength="10" data-msg={c.messageSay}></textarea><p class="hint">{c.hint}</p></div>
+  <div class="field"><label for="w-site">{c.site} <span class="muted">{o}</span></label><input id="w-site" name="currentSite" inputmode="url" autocomplete="url" maxlength="200" /></div>
+  <div class="pair"><div class="field"><label for="w-name">{p.name}</label><input id="w-name" name="name" autocomplete="name" required minlength="2" data-msg={p.nameSay} /></div><div class="field"><label for="w-email">{p.email}</label><input id="w-email" name="email" type="email" autocomplete="email" required data-msg={p.emailSay} /></div></div>
+  <Consent /><div class="form-status" role="status"></div><p><button class="btn">{c.send}</button></p>
+</form>

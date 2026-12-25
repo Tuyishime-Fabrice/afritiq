@@ -1,7 +1,7 @@
 ---
 /** A still picture made of the 24 bars. `label` says what it shows; without one it is decoration beside text that says the same. */
 import { BOX, ROUND } from "@/motion/stills";
-interface Props { art: string; label?: string; round?: boolean; class?: string; q?: number }
-const { art, label, round, class: c, q } = Astro.props;
+interface Props { art: string; label?: string; round?: boolean; box?: string; class?: string; q?: number }
+const { art, label, round, box = round ? ROUND : BOX, class: c, q } = Astro.props;
 ---
-<svg class:list={["still", c]} viewBox={round ? ROUND : BOX} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} data-q={q} set:html={art} />
+<svg class:list={["still", c]} viewBox={box} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} data-q={q} set:html={art} />

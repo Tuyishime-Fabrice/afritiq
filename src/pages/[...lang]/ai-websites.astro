@@ -1,0 +1,14 @@
+---
+import "@/styles/websites.css"; import Base from "@/layouts/Base.astro"; import Builder from "@/components/Builder.astro"; import Ask from "@/components/Ask.astro"; import WebsiteForm from "@/components/form/WebsiteForm.astro"; import FormRing from "@/components/form/FormRing.astro"; import LastRay from "@/components/LastRay.astro"; import { everyLanguage, speak } from "@/copy";
+export const getStaticPaths = everyLanguage;
+const { t } = speak(Astro), c = t.websites;
+---
+<Base title={c.title} description={c.description} image="/og/labs.png">
+  <section class="open web-open" data-ground="forest"><div class="wrap"><Builder><h1>{c.h}</h1><p class="lead">{c.lead}</p></Builder></div></section>
+  <section class="band" id="does"><div class="wrap aside-head"><h2>{c.does.h}</h2><dl class="lines">{c.does.items.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl></div></section>
+  <section class="band never" data-ground="forest" aria-label={c.never.h}><div class="wrap">{c.never.items.map(([h, text]) => <div><h2>{h}</h2><p>{text}</p></div>)}</div></section>
+  <Ask />
+  <section class="band" id="request"><div class="wrap form-split wide-left"><div class="stack-lg"><div class="stack"><h2>{c.form.h}</h2><p class="lead">{c.form.p}</p></div><WebsiteForm /></div><aside class="contact-side"><FormRing /></aside></div></section>
+  <LastRay {...c.last} />
+</Base>
+<script>import "@/motion/builder"; import "@/motion/formring";</script>

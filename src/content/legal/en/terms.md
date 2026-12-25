@@ -13,6 +13,10 @@ You may read, share and link to anything here. Please credit AFRITIQ Technologie
 
 Articles are general information. They are not legal, financial or technical advice for your situation. We describe products in development as they are today, and features may change before release.
 
+## The AI assistant
+
+The assistant on this website is an AI. It answers from the text of this website and can still make mistakes. What counts is the text of the pages and what we agree with you in writing.
+
 ## Links
 
 We link to other websites when they are useful. We are not responsible for their content.
