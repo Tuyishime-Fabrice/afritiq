@@ -5,3 +5,4 @@ interface Props { posts: Own<"insights">[]; level?: 2 | 3 }
 const { posts, level = 3 } = Astro.props, { lang, t, to } = speak(Astro), H = `h${level}` as const;
 ---
 <ul class="posts">{posts.map((p) => <li><a href={to(`/insights/${p.slug}/`)}>{p.data.picture && <Image src={p.data.picture} alt="" widths={[360, 720, 1080]} sizes="(max-width:48rem) 92vw, 24rem" />}<H class="as-h3">{p.data.title}</H><p>{p.data.summary}</p><p class="caption muted">{t.insights.topics[p.data.topic]}, <time datetime={isoDay(p.data.date)}>{fmtDate(p.data.date, lang)}</time></p></a></li>)}</ul>
+{posts.some((p) => p.data.picture && p.data.pictureMade) && <p class="caption muted made">{t.insights.madeAll}</p>}

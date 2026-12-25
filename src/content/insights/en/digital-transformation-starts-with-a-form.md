@@ -3,6 +3,9 @@ title: Digital transformation starts with a form nobody likes
 summary: Large programmes are hard to finish and harder to judge. One bad form is neither. It is a good place to begin.
 topic: Digital transformation
 date: 2026-12-09
+picture: ./forms.jpg
+pictureText: A tall pile of paper forms with a wooden stamp and a pen on top. One sheet lies apart from the pile.
+pictureMade: true
 ---
 Pick the form people complain about most. The leave request that needs four signatures. The supplier registration that asks for the same number three times. The report that field staff fill in by hand and somebody else types up a week later.
 

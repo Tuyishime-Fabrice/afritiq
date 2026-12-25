@@ -3,6 +3,9 @@ title: African languages are a test of your system, not an edge case
 summary: We tried 24 typefaces before choosing ours. Nineteen were missing letters needed for Hausa, Yoruba, Igbo, Akan or Ewe. The same gap runs through most software.
 topic: African technology innovation
 date: 2026-12-12
+picture: ./type-case.jpg
+pictureText: An old wooden type case with a small metal block in almost every compartment. Four compartments in the middle are empty.
+pictureMade: true
 ---
 While choosing typefaces for AFRITIQ, we ran a simple check. We took 24 good, freely licensed fonts and asked whether each had the letters needed to write a handful of African languages: the hooked **ɓ ɗ ƙ** of Hausa, the dotted **ẹ ọ ṣ** of Yoruba, the **ị ụ ṅ** of Igbo, the open vowels **ɛ ɔ** used in Akan, Ewe and Lingala.
 

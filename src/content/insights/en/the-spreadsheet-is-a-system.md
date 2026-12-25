@@ -3,6 +3,9 @@ title: The spreadsheet is a system. Treat it like one.
 summary: Somewhere in your organization, one file runs something important. Here is how to make it safer this week without buying anything.
 topic: Data analytics
 date: 2026-12-19
+picture: ./ledger.jpg
+pictureText: An old ledger with a mended spine, held open by two clips. A small key lies on the page.
+pictureMade: true
 ---
 Every organization has one. It is called something like *Master list FINAL v7 (new)*. It was started by someone who has since moved on, it holds formulas nobody wants to touch, and if it disappeared on a Tuesday, work would stop by Wednesday.
 

@@ -1,3 +1,3 @@
 /* The field behind a title. The words stand on plain Forest, the bars beside or below them. */
-.filings{position:absolute;inset:0;z-index:-1;pointer-events:none} .filings :is(canvas,.still){position:absolute;inset:0;width:100%;height:100%} .live .filings .still{display:none} :root:not(.live) .filings canvas{display:none}
-@media(max-width:60rem){.field-open .pole{height:clamp(15rem,62vw,24rem)} .filings .still{inset:auto auto 0 50%;width:58rem;max-width:none;height:26rem;transform:translateX(-75%)}}
+.filings{position:absolute;inset:0;z-index:-1;pointer-events:none} .filings :is(canvas,.still){position:absolute;inset:0;width:100%;height:100%} .live .filings .still{display:none} :root:not(.live) .filings canvas{display:none} .filings .still{mask-image:linear-gradient(90deg,#0000 48%,#000 58%)}
+@media(max-width:60rem){.field-open{--pole:clamp(15rem,62vw,24rem)} .field-open .pole{height:var(--pole)} .filings .still{inset:auto auto 0 50%;width:58rem;max-width:none;height:26rem;transform:translateX(-75%);mask-image:linear-gradient(#0000 calc(26rem - var(--pole)),#000 calc(30rem - var(--pole)))}}

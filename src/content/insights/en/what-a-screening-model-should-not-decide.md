@@ -3,6 +3,9 @@ title: What a screening model should never decide alone
 summary: Software can organize the evidence in a pile of job applications. The moment it starts closing doors by itself, the risk changes.
 topic: Machine learning
 date: 2026-12-22
+picture: ./door.jpg
+pictureText: A dark green door kept open by a small wooden wedge. A strip of light falls through the gap.
+pictureMade: true
 ---
 A recruiter with four hundred applications and one afternoon is going to miss people. That is arithmetic, and it is a good reason to want help from software. But there is a line between helping a recruiter read and rejecting a candidate, and a hiring system should be designed around that line from the first sketch.
 

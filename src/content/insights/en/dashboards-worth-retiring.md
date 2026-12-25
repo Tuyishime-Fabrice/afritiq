@@ -3,6 +3,9 @@ title: Three dashboards you can probably retire
 summary: Reports are easy to add and awkward to remove. A short test for deciding which ones still earn their place.
 topic: Business intelligence
 date: 2026-12-16
+picture: ./gauges.jpg
+pictureText: Three round gauges without figures, taken down and laid beside their screws and a screwdriver.
+pictureMade: true
 ---
 Ask when someone last changed their mind because of a dashboard, and you will often get a long silence. Reports accumulate. Each was requested by someone, for something, and nobody has the job of switching them off.
 

@@ -4,6 +4,9 @@ summary: The most useful page in an AI project has no technology on it. It names
 topic: Artificial intelligence
 date: 2026-12-24
 featured: true
+picture: ./five-lines.jpg
+pictureText: A sheet of paper with five short pencil lines, held down by a stone, beside a sharp green pencil.
+pictureMade: true
 ---
 Most conversations about AI start with a product. Someone has seen a demonstration, a competitor has made an announcement, or a board member has asked what the plan is. The organization goes looking for a tool, finds one, and only then asks what it should do with it.
 
