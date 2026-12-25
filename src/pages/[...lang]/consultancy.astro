@@ -1,0 +1,27 @@
+---
+import "@/styles/consultancy.css"; import Base from "@/layouts/Base.astro"; import Still from "@/components/Still.astro"; import ConsultForm from "@/components/form/ConsultForm.astro"; import LastRay from "@/components/LastRay.astro";
+import { answered, halfway } from "@/motion/stills"; import { TOPICS } from "@/motion/topics"; import { everyLanguage, speak } from "@/copy"; import { W } from "@/copy/live";
+export const getStaticPaths = everyLanguage;
+const { t } = speak(Astro), c = t.consultancy, g = c.tangle, items = c.topics.items; if (items.length !== TOPICS) throw new Error("Every topic of Consultancy needs its picture in src/motion/topics.ts.");
+const words = JSON.stringify({ comb: g.comb, again: g.again, hint: g.hint, of: g.of, done: g.done, first: W.first, alone: W.alone });
+---
+<Base title={c.title} description={c.description} image="/og/advisory.png">
+  <section class="mess" data-ground="sand" data-tangle data-words={words}>
+    <div class="mess-stage"><canvas aria-hidden="true"></canvas><div class="signs" aria-hidden="true"></div>
+      <div class="wrap"><div class="open-say"><h1>{c.h}</h1><p class="lead">{c.lead}</p><p class="actions"><a class="btn" href="#inquiry">{c.request}</a><a class="btn line" href="#topics">{c.see}</a></p></div>
+        <div class="mess-seat"><Still art={halfway()} label={g.picture} box="0 0 349 236" /><div class="mess-comb" role="slider" tabindex="0" aria-label={g.label} aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" aria-describedby="mess-how" hidden></div></div></div></div>
+    <div class="mess-foot"><div class="wrap"><p id="mess-how">{g.how}</p><div class="mess-do"><button type="button" class="btn line" data-comb>{g.comb}</button><p class="small muted" data-count>{g.hint}</p><p class="sr-only" role="status"></p></div></div></div>
+  </section>
+  <section class="band" id="topics"><div class="wrap"><div class="two-texts head-pair"><h2>{c.topics.h}</h2><p class="lead">{c.topics.p}</p></div>
+    <ul class="asked" data-topics>{items.map((i, k) => <li>
+      <div class="asked-pic"><canvas aria-hidden="true"></canvas><Still art={answered(k)} box="-100 -75 200 150" /></div>
+      <div class="asked-q"><h3>{i.q}</h3><p class="asked-own"><label class="pick"><input type="checkbox" value={i.id} autocomplete="off" /><span>{c.topics.add}<span class="sr-only">: {i.name}</span></span></label><a class="go small" href="#inquiry" hidden>{c.topics.go}</a></p></div>
+      <div class="asked-a"><p class="asked-name">{i.name}</p><p>{i.p}</p><p class="small"><b>{c.topics.receive}</b> {i.receive}</p></div></li>)}</ul></div></section>
+  <section class="band" data-ground="sand" id="steps"><div class="wrap"><div class="two-texts head-pair"><h2>{c.steps.h}</h2><p class="lead">{c.steps.p}</p></div>
+    <ol class="down">{c.steps.items.map((i) => <li><h3>{i.h}</h3><p>{i.p}</p><p class="small muted">{i.out}</p></li>)}</ol></div></section>
+  <section class="band" id="inquiry"><div class="wrap consult-split"><div class="consult-say"><h2>{c.form.h}</h2><p class="lead">{c.form.p}</p><ul class="ticks">{c.form.points.map((p) => <li>{p}</li>)}</ul></div>
+    <ConsultForm />
+    <div class="form-order" data-form-order data-ground="sand"><canvas aria-hidden="true"></canvas><p class="small muted">{c.form.order}</p></div></div></section>
+  <LastRay {...c.last} />
+</Base>
+<script>import "@/motion/consultancy";</script>

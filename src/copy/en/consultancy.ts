@@ -1,9 +1,9 @@
 export const consultancy = {
   title: "Consultancy", description: "AFRITIQ Advisory helps organizations with AI strategy, data strategy, analytics, business intelligence, data governance, implementation and automation.",
   h: "Clear advice on data and AI, and help putting it to work.", lead: "For leaders who need to know what is worth doing, what it will take, and what to leave alone.", request: "Request a consultation", see: "See what we advise on",
-  tangle: { comb: "Comb it for me", again: "Tangle it again", hint: "Drag across the tangle to comb it.", picture: "Twenty-four tangled bars. Combed, they become a plan: twenty ideas in the order of their worth, the best one marked, and four that are better left alone.", how: "Twenty-four ideas about data and AI, as we often find them. We put them in order: what to do first, what can wait, and what to leave alone." },
+  tangle: { comb: "Comb it for me", again: "Tangle it again", hint: "Or do it by hand: move across the tangle.", label: "Ideas in order", of: "{n} of 24 ideas in order", done: "All 24 ideas are in order: one to do first, four to leave alone.", picture: "Twenty-four tangled bars. Combed, they become a plan: twenty ideas in the order of their worth, the best one marked, and four that are better left alone.", how: "Twenty-four ideas about data and AI, as we often find them. We put them in order: what to do first, what can wait, and what to leave alone." },
   topics: {
-    h: "What we advise on", p: "Six topics, each with the question that usually brings people to us. Mark the ones that sound like yours, and the form below already knows.", receive: "You receive", add: "This is our question", added: "Added to your request", go: "Go to your request",
+    h: "What we advise on", p: "Six topics, each with the question that usually brings people to us. Mark the ones that sound like yours, and the form below already knows.", receive: "You receive", add: "This is our question", go: "Go to your request",
     items: [
       { id: "ai-strategy", name: "AI strategy", q: "Where would AI pay for itself, and where would it not?", p: "We look at the decisions and tasks in your organization, rank them by worth and risk, and say what to do first.", receive: "A costed roadmap your board can decide on" },
       { id: "data-strategy", name: "Data strategy", q: "Which data do we need, and who keeps it?", p: "We compare the data you have with the decisions you want to make, and plan how to close the gaps.", receive: "A plan for collecting, keeping and sharing data, with an owner for each part" },
@@ -23,6 +23,7 @@ export const consultancy = {
     ],
   },
   form: {
+    order: "Every answer puts a part of the tangle in order.",
     h: "Request a consultation", p: "Tell us about the problem. We read every request before we reply.", points: ["Three short steps", "Your answers stay in this browser until you send them", "Please leave out confidential data. We can sign an agreement first if you need one."],
     step: (n: string) => `Step ${n} of 3`, needs: "What would you like help with?", every: "Choose everything that applies", area: "Choose at least one area.", unsure: "I am not sure yet", problem: "What problem or decision is behind this?", problemSay: "Describe the problem in a sentence or two.", plain: "A few plain sentences are enough. Please leave out confidential or personal data.",
     org: "Your organization", orgName: "Name of the organization", other: "Another sector", sector: "Sector",

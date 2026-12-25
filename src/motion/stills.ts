@@ -5,11 +5,13 @@ import { builds } from "./builds";
 import { calm } from "./filings";
 import { FRONTS, frontOver, inBox } from "./fronts";
 import { network, networkOver, networkWords, plan, planOver, planWords, steps, stepsOver, website, websiteWords } from "./pictures";
+import { heap, ranks } from "./order";
 import { FIRST } from "@/lib/engine";
 import { parts } from "./divisions";
 import { field } from "./field";
 import { robot, searching, searchOver, searchWords } from "./search";
 import { three } from "./sectors";
+import { topic } from "./topics";
 import { NOBODY, worlds } from "./worlds";
 
 const W = 349, H = 242, u = { x: W / 2, y: H / 2, s: 122 };
@@ -43,3 +45,7 @@ export const iron = () => { const pen = svgPen(); draw(pen, calm(1440, 640, 56, 
 export const rim = () => write(all((i) => { const a = rad(i * 15), long = i === 3 ? 74 : 13; return bar(Math.cos(a) * (105 + long / 2), Math.sin(a) * (105 + long / 2), a, long, i === 3 ? 13 : weight(i * 15) * 92, i === 3 ? C.fern : C.forest); }));
 /** The picture on the website that builds itself. */
 export const front = (k: number) => { const u = inBox(0, 0, 349, 148); return write(FRONTS[k](u), (pen) => frontOver(pen, u, k)); };
+/** The heap of ideas on Consultancy, half combed: on the left an order, on the right the rest of the heap. */
+export const halfway = () => { const A = heap({ x: 236, y: 104, s: 96 }), B = ranks({ left: 4, right: 345, base: 236, top: 10 }); return write(A.map((a, i) => (i < 15 ? B[i] : a))); };
+/** One of the six topics of Consultancy, answered, on a box of 200 by 150. */
+export const answered = (k: number) => { const pen = svgPen(); draw(pen, topic({ x: 0, y: 0, s: 92 }, k, () => 1)); return pen.toString(); };
