@@ -34,4 +34,14 @@ await step("when the scripts do not arrive, the plain page is there after six se
 await step("scripts that have started are never taken back, on pages with and without a dial", async () => {
   await Promise.all(["/", "/training/", "/about/", "/consultancy/"].map(async (p) => { const g = await tab(); await g.goto(BASE + p); await g.waitForTimeout(6600); assert.deepEqual(await g.evaluate(() => ["js", "run", "live"].filter((c) => !document.documentElement.classList.contains(c))), [], p); }));
 });
+await step("without scripts, every still picture is whole: no box around it hides a part", async () => {
+  const bad = []; let seen = 0;
+  await each(pages.flatMap((p) => [[p, 1280], [p, 390]]), async ([p, width]) => {
+    const g = await tab({ ...PLAIN, viewport: { width, height: 800 } }); await g.goto(BASE + p);
+    const r = await g.evaluate(() => [...document.querySelectorAll("main svg.still:not([preserveAspectRatio])")].filter((s) => s.clientWidth > 60 && s.getClientRects().length).map((s) => {
+      const box = { left: 1e9, right: -1e9, top: 1e9, bottom: -1e9 }; for (const e of s.querySelectorAll("path,polyline,polygon,text")) { if (+(e.getAttribute("opacity") ?? 1) < 0.1) continue; const q = e.getBoundingClientRect(); if (q.width || q.height) { box.left = Math.min(box.left, q.left); box.right = Math.max(box.right, q.right); box.top = Math.min(box.top, q.top); box.bottom = Math.max(box.bottom, q.bottom); } }
+      let cut = 0; for (let e = s; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).overflowX !== "visible") { const q = e.getBoundingClientRect(); cut = Math.max(cut, q.left - box.left, box.right - q.right, q.top - box.top, box.bottom - q.bottom); } return { cut, name: `${s.getAttribute("class")} in ${s.parentElement.className || s.parentElement.tagName}` };
+    })); seen += r.length; for (const s of r) if (s.cut > 1) bad.push(`${p} at ${width}: ${s.name}, ${s.cut.toFixed(0)} pixels`); await g.context().close();
+  }); assert.deepEqual(bad, []); assert.ok(seen > 80, `only ${seen} pictures seen`);
+});
 await finish();

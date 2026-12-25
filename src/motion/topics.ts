@@ -14,7 +14,7 @@ const SIX: readonly { ask: Four; answer: Four; mark: readonly number[] }[] = [
   // Business intelligence: two reports, two numbers, then one
   { ask: [[-0.48, 0.6, 0, 0.76, 0.1], [0.48, 0.6, 0, 0.76, 0.1], [-0.48, 0.25, 90, 0.52, 0.3], [0.48, -0.03, 90, 1.08, 0.3]], answer: [[-0.48, 0.6, 0, 0.76, 0.1], [0.48, 0.6, 0, 0.76, 0.1], [-0.48, 0.1, 90, 0.82, 0.3], [0.48, 0.1, 90, 0.82, 0.3]], mark: [2, 3] },
   // Data governance: a box that stands open, then closed
-  { ask: [[-0.6, 0.2, 90, 0.7, 0.15], [0.6, 0.2, 90, 0.7, 0.15], [0, 0.62, 0, 1.35, 0.15], [-0.17, -0.67, -38, 1.35, 0.15]], answer: [[-0.6, 0.2, 90, 0.7, 0.15], [0.6, 0.2, 90, 0.7, 0.15], [0, 0.62, 0, 1.35, 0.15], [0, -0.22, 0, 1.35, 0.15]], mark: [3] },
+  { ask: [[-0.6, 0.32, 90, 0.54, 0.15], [0.6, 0.32, 90, 0.54, 0.15], [0, 0.62, 0, 1.35, 0.15], [-0.094, -0.367, -28, 1.35, 0.15]], answer: [[-0.6, 0.32, 90, 0.54, 0.15], [0.6, 0.32, 90, 0.54, 0.15], [0, 0.62, 0, 1.35, 0.15], [0, -0.02, 0, 1.35, 0.15]], mark: [3] },
   // Implementation: a part that does not fit, then it does
   { ask: [[-0.59, 0.3, 0, 0.6, 0.4], [0.59, 0.3, 0, 0.6, 0.4], [0, 0.6, 0, 1.78, 0.1], [0.14, -0.38, 28, 0.52, 0.4]], answer: [[-0.59, 0.3, 0, 0.6, 0.4], [0.59, 0.3, 0, 0.6, 0.4], [0, 0.6, 0, 1.78, 0.1], [0, 0.3, 0, 0.52, 0.4]], mark: [3] },
 ];
@@ -22,5 +22,5 @@ export const TOPICS = SIX.length;
 /** `t(j)` says how far bar number j is on its way from the question to the answer. */
 export const topic = (u: Place, k: number, t: (j: number) => number): Bar[] => {
   const one = (f: Four, j: number, c: RGB) => { const [x, y, a, l, w] = f[j]; return bar(u.x + x * u.s, u.y + y * u.s, rad(a), l * u.s, w * u.s, c); }, s = SIX[k];
-  return s.ask.map((_, j) => hop(one(s.ask, j, ASK), one(s.answer, j, s.mark.includes(j) ? C.fern : REST), t(j), s.ask[j] === s.answer[j] || String(s.ask[j]) === String(s.answer[j]) ? 0 : u.s * 0.55, j % 2 ? 0.1 : -0.1, String(s.ask[j]) === String(s.answer[j]) ? 0 : 1));
+  return s.ask.map((_, j) => hop(one(s.ask, j, ASK), one(s.answer, j, s.mark.includes(j) ? C.fern : REST), t(j), s.ask[j] === s.answer[j] || String(s.ask[j]) === String(s.answer[j]) ? 0 : u.s * 0.35, j % 2 ? 0.1 : -0.1, String(s.ask[j]) === String(s.answer[j]) ? 0 : 1));
 };

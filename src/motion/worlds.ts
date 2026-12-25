@@ -40,7 +40,7 @@ const finance: World = { id: "finance", tale: 4.4, still: 4.4,
   over(pen, t, u, k) { ground(pen, u, 0.83, k, 1.42); const p = span(t, 3.4, 4.2); if (p > 0) { stroke(pen, u, [-1.36, -0.07], [lerp(-1.36, 1.36, p), -0.07], 0.022, I, k); point(pen, u, lerp(-1.36, 1.36, p), -0.07, 0.055, I, k); } } };
 
 // 2. Projects: one task runs late, and the rest of the plan moves by itself
-const TASKS = all((i) => { const j = i % 3, row = Math.floor(i / 3); return { row, j, x: -1.36 + row * 0.12 + j * 0.56 + rnd(i, 4) * 0.08, w: 0.34 + rnd(i, 5) * 0.18, y: -0.72 + row * 0.218 }; }), LATE = 10, NOW = -0.18;
+const TASKS = all((i) => { const j = i % 3, row = Math.floor(i / 3); return { row, j, x: -1.36 + row * 0.115 + j * 0.56 + rnd(i, 4) * 0.08, w: 0.34 + rnd(i, 5) * 0.18, y: -0.72 + row * 0.218 }; }), LATE = 10, NOW = -0.18;
 const projects: World = { id: "projects", tale: 4.2, still: 4.2, part: { by: "pull" },
   bars(t, u, h) {
     const own = 1 - h.on, late = (wait: number) => 0.46 * (own * back((t - 1.5 - wait) / 0.6, 0.8) * (t > 1.5 + wait ? 1 : 0) + h.on * h.was(wait).pull);
@@ -108,8 +108,8 @@ const pile = (j: number): XY => [1.12, 0.8 - (LAID - 1 - j) * 0.074], place = (j
 function robotics(): World {
   let n = 0, held = false, hx = HOME[0], hy = HOME[1], vx = 0, vy = 0, ex = 0, ey = 0, grip = 0, turn = 0, end = 0, leg = 0, from: XY = HOME, laid: number[] = [];
   const goal = (): XY => { if (!held) return pile(Math.min(n, LAID - 1)); const a = (place(n) * PI) / 180; return [RING[0] + Math.cos(a) * RR * 0.7, RING[1] + Math.sin(a) * RR * 0.7]; };
-  /** Two bones of the same length find the way to a point, with the elbow on the upper side. */
-  const elbow = (): XY => { const dx = hx - BASE[0], dy = hy - BASE[1], d = clamp(Math.hypot(dx, dy), 0.1, BONE * 2 - 0.001), th = Math.atan2(dy, dx) + (dx < 0 ? 1 : -1) * Math.acos(d / (2 * BONE)); return [BASE[0] + BONE * Math.cos(th), BASE[1] + BONE * Math.sin(th)]; };
+  /** Two bones of the same length find the way to a point, with the elbow on the upper side. When the hand passes over the base, the arm turns. */
+  const elbow = (): XY => { const dx = hx - BASE[0], dy = hy - BASE[1], d = clamp(Math.hypot(dx, dy), 0.1, BONE * 2 - 0.001), out = (Math.sqrt(BONE * BONE - (d * d) / 4) * clamp(dx / 0.26, -1, 1)) / d; return [BASE[0] + dx / 2 + dy * out, BASE[1] + dy / 2 - dx * out]; };
   const start = () => { n = 0; held = false; [hx, hy] = from = HOME; vx = vy = grip = turn = end = leg = 0; laid = []; [ex, ey] = elbow(); };
   start();
   return { id: "robotics", tale: 12, still: 0, start, part: { by: "plane" },
@@ -118,8 +118,8 @@ function robotics(): World {
       laid = laid.map((v) => Math.min(1, v + dt * 4));
       if (n >= LAID) { end = Math.min(2.4, end + dt); return end < 2.4; }
       const g = goal(), mine = h.on > 0.5;
-      if (mine) { vx += ((h.x - hx) * 190 - vx * 24) * dt; vy += ((h.y - hy) * 190 - vy * 24) * dt; hx = clamp(hx + vx * dt, -1.42, 1.42); hy = clamp(hy + vy * dt, -0.95, 0.86); const d = Math.hypot(hx - BASE[0], hy - BASE[1]), far = BONE * 2 - 0.01; if (d > far) { hx = BASE[0] + ((hx - BASE[0]) * far) / d; hy = BASE[1] + ((hy - BASE[1]) * far) / d; } leg = 0; from = [hx, hy]; }
-      else { leg = Math.min(1, leg + dt / LEG); const e = smooth(leg), f = 1 - e, top = -1.12, p1 = lerp(from[0], BASE[0], 0.35), p2 = lerp(g[0], BASE[0], 0.35); hx = f * f * f * from[0] + 3 * f * f * e * p1 + 3 * f * e * e * p2 + e * e * e * g[0]; hy = f * f * f * from[1] + 3 * f * f * e * top + 3 * f * e * e * top + e * e * e * g[1]; vx = vy = 0; }
+      if (mine) { vx += ((h.x - hx) * 190 - vx * 24) * dt; vy += ((h.y - hy) * 190 - vy * 24) * dt; hx = clamp(hx + vx * dt, -1.26, 1.26); hy = clamp(hy + vy * dt, -0.76, 0.77); const d = Math.hypot(hx - BASE[0], hy - BASE[1]), far = BONE * 2 - 0.01; if (d > far) { hx = BASE[0] + ((hx - BASE[0]) * far) / d; hy = BASE[1] + ((hy - BASE[1]) * far) / d; } leg = 0; from = [hx, hy]; }
+      else { leg = Math.min(1, leg + dt / LEG); const e = smooth(leg), f = 1 - e, top = (-0.7 - (from[1] + g[1]) / 8) / 0.75, p1 = lerp(from[0], BASE[0], 0.35), p2 = lerp(g[0], BASE[0], 0.35); hx = f * f * f * from[0] + 3 * f * f * e * p1 + 3 * f * e * e * p2 + e * e * e * g[0]; hy = f * f * f * from[1] + 3 * f * f * e * top + 3 * f * e * e * top + e * e * e * g[1]; vx = vy = 0; }
       const near = Math.hypot(g[0] - hx, g[1] - hy); if (near < (mine ? 0.16 : 0.012)) { held = !held; if (!held) { laid.push(0); n++; } leg = 0; from = [hx, hy]; }
       const [ix, iy] = elbow(), q = Math.min(1, dt * 34); ex += (ix - ex) * q; ey += (iy - ey) * q; grip += ((held ? 1 : 0) - grip) * Math.min(1, dt * 22); turn += ((held ? smooth(1.15 - near / 1.5) : 0) - turn) * Math.min(1, dt * 20); return true;
     },
@@ -141,7 +141,7 @@ function robotics(): World {
 // 11. Power BI: a flat table stands up and becomes a chart in order of size
 const RANK = all((i) => [rnd(i, 12), i] as const).sort((a, b) => a[0] - b[0]).reduce<number[]>((o, [, i], r) => ((o[i] = r), o), []);
 const powerbi: World = { id: "powerbi", tale: 3.9, still: 3.9,
-  bars(t, u) { return all((i) => { const v = RANK[i] / 23, s = clamp((t - 0.9 - RANK[i] * 0.06) / 1.05), high = 0.12 + 1.5 * v ** 1.25, cell_ = put(u, ((i % 4) - 1.5) * 0.7, (Math.floor(i / 4) - 2.5) * 0.28, 0, 0.62, 0.18, tint(D, E, v * 0.85)), col = put(u, lerp(-1.32, 1.32, v), 0.8 - high / 2, -V, high, 0.08, RANK[i] === 23 ? I : tint(D, E, 0.2 + 0.8 * v)); return hop(cell_, col, s, u.s * 0.9, 0.12, 1); }); },
+  bars(t, u) { return all((i) => { const v = RANK[i] / 23, s = clamp((t - 0.9 - RANK[i] * 0.06) / 1.05), high = 0.12 + 1.5 * v ** 1.25, cell_ = put(u, ((i % 4) - 1.5) * 0.7, (Math.floor(i / 4) - 2.5) * 0.28, 0, 0.62, 0.18, tint(D, E, v * 0.85)), col = put(u, lerp(-1.32, 1.32, v), 0.8 - high / 2, -V, high, 0.08, RANK[i] === 23 ? I : tint(D, E, 0.2 + 0.8 * v)); return hop(cell_, col, s, u.s * (i % 4 && i < 20 && RANK[i] < 21 ? 0.7 : -0.6), 0.12, 1); }); },
   over(pen, t, u, k) { ground(pen, u, 0.815, k * smooth((t - 0.9) / 0.5), 1.42); } };
 
 // 12. Data: noise goes in on the left, order comes out on the right

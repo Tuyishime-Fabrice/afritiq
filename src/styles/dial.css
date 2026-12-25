@@ -3,7 +3,7 @@
 .dial-head h2{font-size:clamp(1.55rem,1.25rem + 1.2vw,2.25rem)} .dial-head .how{margin-top:.5rem} .how .slim{display:none}
 .twelve{list-style:none;margin:0;padding:0} .twelve .name{font-size:var(--t-h3);font-weight:600;letter-spacing:-.018em} .twelve .name a{color:var(--heading);text-decoration:none} .twelve .name a:hover{text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.16em}
 :root:not(.js) .dial{padding:var(--section) max(1.25rem,50vw - 38rem)} :root:not(.js) .dial>:is(.wheel,.world,.part,.turn),:root:not(.js) .dial .how{display:none}
-:root:not(.js) .twelve{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:var(--s7) var(--s6);margin-top:var(--s7)} :root:not(.js) .twelve>li{display:grid;gap:.6rem;align-content:start} :root:not(.js) .twelve .still{background:var(--forest);padding:.8rem;margin-bottom:.5rem}
+:root:not(.js) .twelve{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:var(--s7) var(--s6);margin-top:var(--s7)} :root:not(.js) .twelve>li{display:grid;gap:.6rem;align-content:start} .twelve .still{overflow:visible} :root:not(.js) .twelve .still{background:var(--forest);padding:.8rem;margin-bottom:.5rem}
 /* with scripts */
 .js .dial>:not(.wheel){position:relative;z-index:2}
 .js .dial{min-height:clamp(35rem,calc(100svh - var(--head)),62rem);padding:1.25rem max(1.25rem,50vw - 38rem) 1.25rem 47%;display:flex;flex-direction:column;justify-content:center;gap:.85rem}

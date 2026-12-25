@@ -1,5 +1,5 @@
 /* A small world and the controls to take part in it */
-.world{position:relative;overflow:hidden} .world canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.world{position:relative;overflow:hidden} .world .still{height:100%;overflow:visible} .world canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .part{display:flex;align-items:center;gap:.6rem 1rem;min-height:2.75rem;line-height:1.3} .part [data-again]{min-width:6.75rem;flex:none} .part .hint:empty,.steer.line :is([data-way="ArrowUp"],[data-way="ArrowDown"]){display:none} .steer{display:flex;gap:.3rem;margin-left:auto;flex:none} .part .steer .quiet{width:2.75rem;padding:0;display:grid;place-items:center;touch-action:none} .calm .part,:root:not(.js) .part{display:none}
 .pull{display:flex;align-items:center;gap:.8rem;color:var(--heading)} .pull input{width:9rem;height:2.75rem;margin:0;accent-color:var(--mark);cursor:pointer} .pull output{min-width:5.6rem;font-variant-numeric:tabular-nums}
 @media(max-width:56rem){.part{gap:.75rem} .part [data-again]{min-width:0} .pull{flex:1} .part:has(.pull:not([hidden])) .hint{display:none} .pull input{flex:1;width:auto;min-width:0}}

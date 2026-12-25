@@ -109,7 +109,7 @@ Without a key, or when the limit of the day is reached, the page shows the train
 
 ```bash
 npm run check                               # types
-npm test                                    # rules for forms, assistant and finder, and the emblem compared with the logo file
+npm test                                    # rules for forms, assistant and finder, the emblem compared with the logo file, and no scene cut off at its edge
 npm run build && npm run test:e2e           # in a real browser, about two minutes
 ```
 

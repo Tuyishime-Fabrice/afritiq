@@ -88,7 +88,7 @@ const pipelines: World = {
   id: "pipelines", tale: 3.8, still: 3.8,
   bars(t, u) {
     const q = clamp((t - 0.25) / 0.44, 0, DUE), done = Math.floor(q) + (q >= DUE ? 0 : back(clamp((q % 1) / 0.85), 0.7)), tone = [D, tint(D, I, 0.4), tint(D, E, 0.5)];
-    const on = (n: number, s: number): Bar => { const m = (n % 3) - 1, path = (d: number): XY => [GATE - d, m * 0.62 * smooth((d - 0.12) / 0.75)], p = path(s - 0.02), r = path(s + 0.02), at = path(s); return put(u, at[0], at[1], Math.atan2(p[1] - r[1], p[0] - r[0]), 0.21, 0.075, tone[n % 3], smooth((at[0] + 1.52) / 0.16)); };
+    const on = (n: number, s: number): Bar => { const m = (n % 3) - 1, path = (d: number): XY => [GATE - d, m * 0.62 * smooth((d - 0.12) / 0.75)], p = path(s - 0.02), r = path(s + 0.02), at = path(s); return put(u, at[0], at[1], Math.atan2(p[1] - r[1], p[0] - r[0]), 0.21, 0.075, tone[n % 3], smooth((at[0] + 1.42) / 0.16)); };
     return [put(u, GATE, -0.53, V, 0.72, 0.07, I), put(u, GATE, 0.53, V, 0.72, 0.07, I), ...all((n) => { const d = n - done; if (d >= 0) return on(n, 0.14 + (d / 3) * 0.29); return slide(on(n, 0.14), put(u, 1.32 - n * 0.165, 0, V, 0.66, 0.08, E), back(clamp(-d), 0.4)); }, 22)];
   },
   over(pen, t, u, k) { const q = (t - 0.25) / 0.44, beat = q > 0 && q < DUE ? Math.sin(PI * (q % 1)) : 0; diamond(pen, u, GATE, 0, 0.135, tint(E, I, beat * 0.7), k, 0.032); },
@@ -103,7 +103,7 @@ const software: World = {
   id: "software", tale: 3.6, still: 3.6,
   bars(t, u) {
     const step = clamp((t - 0.35) / 1.02, 0, 3), n = Math.min(2, Math.floor(step)), f = clamp((step - n) / 0.9), card = (s: { col: number; row: number }) => put(u, COLS[s.col], -0.55 + s.row * 0.196, 0, 0.76, 0.15, SHADE[s.col]);
-    return [...COLS.map((x, i) => put(u, x - 0.17, -0.79, 0, 0.42, 0.07, i === 2 ? E : tint(D, I, 0.45))), put(u, -0.465, 0.02, V, 1.72, 0.016, D), put(u, 0.465, 0.02, V, 1.72, 0.016, D), ...all((i) => { const A = card(plan[n][i]), B = card(plan[n + 1][i]); return plan[n][i].col === plan[n + 1][i].col ? slide(A, B, back(clamp(f * 1.6 - 0.6), 1)) : hop(A, B, f, u.s * 0.55, 0.12, 2); }, 19)];
+    return [...COLS.map((x, i) => put(u, x - 0.17, -0.79, 0, 0.42, 0.07, i === 2 ? E : tint(D, I, 0.45))), put(u, -0.465, 0.02, V, 1.72, 0.016, D), put(u, 0.465, 0.02, V, 1.72, 0.016, D), ...all((i) => { const A = card(plan[n][i]), B = card(plan[n + 1][i]); return plan[n][i].col === plan[n + 1][i].col ? slide(A, B, back(clamp(f * 1.6 - 0.6), 1)) : hop(A, B, f, u.s * 0.5, 0.12, 2); }, 19)];
   },
 };
 
