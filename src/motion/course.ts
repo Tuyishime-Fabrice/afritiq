@@ -1,6 +1,7 @@
 /** The page of one training: its picture with everything a visitor can do with it, the ring beside the registration, and at the foot the dial with the
     training before and the one after it. The wheel leans towards the one that is pointed at, and turns when it is pressed. */
 import { back, C, clamp, draw } from "./bars";
+import "./days";
 import "./formring";
 import { above, OFF, STEP, wheel } from "./pictures";
 import { moves, onMoves, stage } from "./stage";

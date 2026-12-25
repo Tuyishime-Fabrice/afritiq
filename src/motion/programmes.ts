@@ -1,5 +1,6 @@
 /** The list of the twelve trainings with its filters. The emblem beside it lights two rays for every training that is left. */
 import { all, C, clamp, draw, mod, ray, tint } from "./bars";
+import { today } from "./days";
 import { moves, onMoves, stage } from "./stage";
 
 const root = document.querySelector<HTMLElement>("[data-list]");
@@ -12,12 +13,12 @@ if (root) {
     draw(S.pen, all((i) => { const k = mod(i + 6, 24) >> 1; return ray(x, y, r, i * 15, tint(C.stone, C.fern, clamp(lit[k])), 1, { grow: 0.13 * big[k] }); })); return busy && live;
   });
   const apply = (said = true) => {
-    const words = plain(find.value).split(" ").filter(Boolean), f = field(); let n = 0; rows.forEach((r, i) => { r.hidden = !((!f || r.dataset.fields!.split(" ").includes(f)) && (!dated?.checked || r.dataset.dated) && words.every((w) => text[i].includes(` ${w}`))); if (!r.hidden) n++; });
+    const words = plain(find.value).split(" ").filter(Boolean), f = field(); let n = 0; rows.forEach((r, i) => { r.hidden = !((!f || r.dataset.fields!.split(" ").includes(f)) && (!dated?.checked || (r.dataset.dated ?? "") >= today) && words.every((w) => text[i].includes(` ${w}`))); if (!r.hidden) n++; });
     const t = n === 1 ? W.one : W.many.replace("{n}", String(n)); if (count.textContent !== t) count.textContent = t; none.hidden = n > 0; if (!moves()) s.paint(); s.wake(); if (!said) return;
     const url = new URL(location.href); for (const [k, v] of [["field", f], ["find", find.value.trim()]]) if (v) url.searchParams.set(k, v); else url.searchParams.delete(k); history.replaceState(history.state, "", url);
   };
   const ask = new URLSearchParams(location.search), want = form.querySelector<HTMLInputElement>(`[name=field][value="${CSS.escape(ask.get("field") ?? "")}"]`); if (want) want.checked = true; if (ask.get("find")) find.value = ask.get("find")!;
   form.addEventListener("input", () => apply()); form.addEventListener("submit", (e) => e.preventDefault()); root.querySelector<HTMLButtonElement>("[data-clear]")!.onclick = () => { form.reset(); (form.querySelector("[name=field][value='']") as HTMLInputElement).checked = true; find.value = ""; apply(); find.focus(); };
   rows.forEach((r, k) => { const on = () => { near = k; s.wake(); }, off = () => { if (near === k) near = -1; s.wake(); }; r.addEventListener("pointerenter", on); r.addEventListener("pointerleave", off); r.addEventListener("focusin", on); r.addEventListener("focusout", off); });
-  apply(false); onMoves(() => s.paint());
+  if (dated) dated.closest("label")!.hidden = !rows.some((r) => (r.dataset.dated ?? "") >= today); apply(false); onMoves(() => s.paint());
 }

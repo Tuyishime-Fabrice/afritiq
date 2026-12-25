@@ -74,6 +74,11 @@ await step("the twelve training pages: each has its own moving picture that can 
     else { assert.notEqual(await hand(0.2, 0.4), await hand(0.8, 0.6), `${l} follows the pointer`); await g.mouse.move(2, 500); const way = g.locator("[data-way]:visible"); assert.ok((await way.count()) >= 2); const was = await print(g, C); await way.last().click(); await g.keyboard.press("ArrowRight"); await g.waitForTimeout(500); assert.notEqual(await print(g, C), was, `${l} follows the buttons`); }
   }); assert.deepEqual(part.sort(), ["Make the task late.", "Run along the shelf.", "Steer the arm.", "Tap the picture to play it again.", "Turn the needle."]);
 });
+await step("a training date makes way on the day after it, also when nobody has built the site again", async () => {
+  // There are no dates yet, so one is put into the page on its way to the browser.
+  const box = '<span data-days="all"><span data-until="2027-03-19">15–19 March 2027</span><span hidden>Date to come</span></span>', on = async (day) => { const g = await tab(); await g.clock.setSystemTime(new Date(`${day}T12:00:00Z`)); await g.route("**/training/ai-for-meal/", async (r) => { const a = await r.fetch(), was = await a.text(), now = was.replace("<span><span>Date to come</span></span>", box); assert.notEqual(now, was); await r.fulfill({ response: a, body: now }); }); await g.goto(BASE + "/training/ai-for-meal/"); return g.locator(".glance").innerText(); };
+  const before = await on("2027-03-19"), after = await on("2027-03-20"); assert.ok(before.includes("15–19 March 2027") && !before.includes("Date to come"), before); assert.ok(!after.includes("2027") && after.includes("Date to come"), after);
+});
 await step("the foot of a training page: the wheel leans to a neighbour and leads there", async () => {
   const g = await tab(); await g.goto(BASE + "/training/ai-for-meal/"); const c = "[data-beside] canvas"; await show(g, "[data-beside]", 500); const was = await print(g, c), a = g.locator("[data-beside] a"); await a.nth(1).hover(); await g.waitForTimeout(600); assert.notEqual(await print(g, c), was); assert.match(await a.nth(0).innerText(), /AI for Project Management/); assert.match(await a.nth(1).innerText(), /AI for Data Analytics & Research/); await a.nth(1).click(); await g.waitForURL(/ai-for-data-analytics-and-research/);
 });

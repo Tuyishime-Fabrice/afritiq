@@ -1,4 +1,5 @@
 /** Facts about the whole site: links, titles, search engines, labels, weight. */
+import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { assert, BASE, each, finish, pages, serve, step, tab } from "./site.mjs";
 await serve();
@@ -28,6 +29,11 @@ await step("the Recruitment Intelligence Engine carries its label wherever its n
     const g = await tab(); await g.goto(BASE + p); const r = await g.evaluate(() => { const NAME = /Recruitment Intelligence Engine/, LABEL = /in development/i, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), bad = []; let t, n = 0; while ((t = w.nextNode())) { if (!NAME.test(t.data) || t.parentElement.closest("script,style")) continue; n++; const near = t.parentElement.closest("option,li,article,section,form") ?? document.body; if (!LABEL.test(near.textContent)) bad.push(t.parentElement.tagName + ": " + t.data.trim().slice(0, 70)); } return { bad, n }; });
     n += r.n; for (const b of r.bad) bad.push(`${p} ${b}`); await g.context().close();
   }); assert.deepEqual(bad, []); assert.ok(n > 3, `only ${n} places found`);
+});
+await step("every text in [square brackets] is listed in docs/open-points.md, and nothing more", async () => {
+  const seen = new Set(), listed = new Set([...readFileSync("docs/open-points.md", "utf8").matchAll(/^\| [^|[]*(\[[^\]]+\])/gm)].map((m) => m[1]));
+  await each(pages, async (p) => { const g = await tab(); await g.goto(BASE + p); for (const t of await g.evaluate(() => { const c = document.body.cloneNode(true); for (const e of c.querySelectorAll("script,style")) e.remove(); return c.textContent.match(/\[[^\][]{2,120}\]/g) ?? []; })) seen.add(t); await g.context().close(); });
+  assert.deepEqual([...seen].sort(), [...listed].sort()); console.log(`     ${seen.size} different open points`);
 });
 await step("the twelve trainings each have a page, with the training already chosen in its form, and old addresses lead on", async () => {
   const g = await tab(); await g.goto(BASE + "/training/"); const links = await g.$$eval(".programmes a", (e) => e.map((x) => x.getAttribute("href"))); assert.equal(new Set(links).size, 12);

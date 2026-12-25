@@ -3,3 +3,5 @@ dist
 .env
 .git
 preview
+.data
+.astro

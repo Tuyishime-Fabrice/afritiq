@@ -1,0 +1,8 @@
+---
+/** Dates, places or sentences that hold until a day has passed, and what stands there afterwards. The pages are built ahead, so the browser
+    looks at the calendar once more: src/motion/days.ts. With `one` only the next is shown, with `n` it is a line of flaps on the board. */
+import Flaps from "./Flaps.astro";
+interface Props { list: { until: string; text: string }[]; then: string; one?: boolean; n?: number }
+const { list, then, one, n } = Astro.props;
+---
+<span data-days={list.length ? (one ? "one" : "all") : undefined}>{list.map((e, i) => <span data-until={e.until} hidden={one && i > 0}>{n ? <Flaps text={e.text} n={n} /> : e.text}</span>)}<span hidden={list.length > 0}>{n ? <Flaps text={then} n={n} /> : then}</span></span>
