@@ -12,6 +12,8 @@ export const mails = [], email = { broken: false };
 const post = http.createServer((q, r) => { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => { if (email.broken) { r.statusCode = 500; return r.end(); } mails.push(JSON.parse(b)); r.end("{}"); }); });
 await new Promise((ok) => post.listen(0, "127.0.0.1", ok));
 let server;
+// Also when a part breaks off: a server that stays would keep the whole run waiting for its last word.
+process.on("exit", () => server?.kill());
 export async function serve(env = {}) {
   if (server) { const gone = new Promise((ok) => server.once("exit", ok)); server.kill(); await gone; }
   const all = { ...process.env, HOST: "127.0.0.1", PORT, MAIL_FROM: "AFRITIQ <web@example.org>", RESEND_API_KEY: "test", RESEND_API_URL: `http://127.0.0.1:${post.address().port}`, MAIL_ACKNOWLEDGE: "yes", ...env }; for (const [k, v] of Object.entries(all)) if (v === undefined) delete all[k];

@@ -29,9 +29,8 @@ In each of the twelve files in `src/content/trainings/en/`:
 | [To confirm], the length | `length` |
 | [To confirm], the fee, for example "RWF 250,000" | `fee` |
 | Draft [to confirm], beside "What you will be able to do" and "Topics" | Correct the drafts, then set `contentConfirmed` to `true` |
-| [City or online], the place | Comes by itself with the first date |
 
-Dates and places go into `src/data/intakes.json`. The README shows how. Until then the website says "Date to come".
+Dates and places go into `src/data/intakes.json`. The README shows how. Until then the website says "Date to come" and "Place to come".
 
 These audiences are suggestions. Please confirm or change them (`audience`, then `audienceConfirmed: true`):
 

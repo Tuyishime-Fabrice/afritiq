@@ -1,14 +1,16 @@
 ---
-import Base from "@/layouts/Base.astro"; import InquiryForm from "@/components/form/InquiryForm.astro"; import FormRing from "@/components/form/FormRing.astro"; import { site } from "@/lib/site"; import { everyLanguage, speak } from "@/copy";
+import Base from "@/layouts/Base.astro"; import InquiryForm from "@/components/form/InquiryForm.astro"; import FormRing from "@/components/form/FormRing.astro"; import { isPlaceholder, numbered, site, tel } from "@/lib/site"; import { everyLanguage, speak } from "@/copy";
 export const getStaticPaths = everyLanguage;
-const { t } = speak(Astro), c = t.contact, days = site.replyWithinWorkingDays;
+const { t } = speak(Astro), c = t.contact, days = site.replyWithinWorkingDays, { phone, address, hours } = site.contact;
+/** Each address once, with all its subjects. */
+const direct = [...new Set(site.departments.map((d) => d.email))].map((email) => ({ email, subjects: site.departments.filter((d) => d.email === email).map((d) => c.departments[d.type]).join(", ") }));
 ---
 <Base title={c.title} description={c.description}>
   <section class="page-hero slim"><div class="wrap"><h1>{c.h}</h1><p class="lead">{c.lead}{days > 0 && c.reply(days)}</p></div></section>
   <section class="band flush-top" id="write"><div class="wrap form-split wide-left"><InquiryForm id="m" />
     <aside class="contact-side stack-lg">
       <FormRing />
-      <div><h2>{c.direct}</h2><dl class="small">{site.departments.map((d) => <div><dt>{c.departments[d.type]}</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div>)}</dl></div>
-      <div><h2>{c.details}</h2><address class="small">{site.name}<br />{site.contact.address}<br />{site.contact.phone}<br />{site.contact.hours}<br />{site.contact.registration}</address>{!site.contactDetailsConfirmed && <p class="caption muted">{c.open}</p>}</div></aside></div></section>
+      <div><h2>{c.direct}</h2><dl class="small">{direct.map((d) => <div><dt>{d.subjects}</dt><dd><a href={`mailto:${d.email}`}>{d.email}</a></dd></div>)}</dl></div>
+      <div><h2>{c.details}</h2><address class="small">{site.name}<br />{address}<br />{isPlaceholder(phone) ? phone : <a href={tel(phone)}>{phone}</a>}<br />{hours}<br />{numbered(t.common.foot.registration)}</address>{!site.contactDetailsConfirmed && <p class="caption muted">{c.open}</p>}</div></aside></div></section>
 </Base>
 <script>import "@/motion/formring";</script>

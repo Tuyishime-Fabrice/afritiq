@@ -1,5 +1,5 @@
 ---
-import { site, isPlaceholder } from "@/lib/site"; import { speak, to as address } from "@/copy"; import { languages, main } from "@/copy/languages.mjs"; import Reader from "./Reader.astro"; import Hidden from "./form/Hidden.astro";
+import { site, isPlaceholder, numbered, tel } from "@/lib/site"; import { speak, to as address } from "@/copy"; import { languages, main } from "@/copy/languages.mjs"; import Reader from "./Reader.astro"; import Hidden from "./form/Hidden.astro";
 const { lang, t, to } = speak(Astro), f = t.common.foot, social = Object.entries(site.social).filter(([, u]) => u), path = Astro.url.pathname, plain = lang === main ? path : path.replace(`/${lang}`, "") || "/";
 /** The name of a language in that language, with a capital: Français. */
 const own = (l: string) => { const name = new Intl.DisplayNames([l], { type: "language" }).of(l) ?? l; return name[0].toLocaleUpperCase(l) + name.slice(1); };
@@ -7,7 +7,7 @@ const own = (l: string) => { const name = new Intl.DisplayNames([l], { type: "la
 <footer class="foot" data-ground="forest"><div class="wrap">
   <div class="foot-main">
     <div class="stack"><img src="/brand/afritiq-primary-on-dark.svg" width="236" height="56" alt="AFRITIQ Technologies" loading="lazy" /><p class="muted">{t.common.tagline}</p>
-      <address class="small"><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><br />{site.contact.phone}<br />{site.contact.address}</address></div>
+      <address class="small"><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><br />{isPlaceholder(site.contact.phone) ? site.contact.phone : <a href={tel(site.contact.phone)}>{site.contact.phone}</a>}<br />{site.contact.address}</address></div>
     {[f.what, f.company].map((c) => <nav aria-label={c.h}><h2>{c.h}</h2><ul>{c.links.map(([h, name]) => <li><a href={to(h)}>{name}</a></li>)}</ul></nav>)}
     <form class="news" action="/api/inquiry/" method="post" data-inquiry novalidate>
       <h2>{f.news.h}</h2><p class="small muted">{f.news.p}</p><Hidden type="newsletter" />
@@ -16,7 +16,7 @@ const own = (l: string) => { const name = new Intl.DisplayNames([l], { type: "la
       <div class="form-status" role="status"></div>
     </form>
   </div>
-  <div class="foot-end caption muted"><p>© {new Date().getFullYear()} {site.name}. {isPlaceholder(site.contact.registration) ? site.contact.registration : `${f.registration} ${site.contact.registration}`}</p>
+  <div class="foot-end caption muted"><p>© {new Date().getFullYear()} {site.name}. {numbered(f.registration)}</p>
     <p>{languages.length > 1 && languages.map((l: string) => <a href={address(l, plain)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{own(l)}</a>)}{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}{f.legal.map(([h, name]) => <a href={to(h)}>{name}</a>)}<button type="button" data-moves hidden>{f.moves}</button></p></div>
 </div>
   <Reader /></footer>

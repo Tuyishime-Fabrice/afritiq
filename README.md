@@ -31,6 +31,8 @@ In development, forms print the message in the terminal instead of sending it.
 | Training dates | `src/data/intakes.json` (empty until real dates are confirmed) |
 | Contact details, social links, reply time | `src/data/site.json` |
 
+**Facts that only AFRITIQ knows.** `docs/open-points.md` lists what is still missing. Answers from the page "AFRITIQ website facts" go in all at once: `node tools/put-facts.mjs answers.json`. It writes only what is answered, takes it off the list, and says what it left out.
+
 **Products.** `status` is `development`, `pilot` or `launched`. The site shows the matching label everywhere, so change it only when it is true.
 
 **Trainings.** There are always twelve, because each one has two of the 24 rays and a picture of its own. Their texts can be edited, but the editor adds and removes none. What people learn and the topics are marked as a draft until `contentConfirmed` is `true`.

@@ -4,7 +4,7 @@ export interface Props { title: string; description: string; image?: string; typ
 const { title, description, image = "/og/default.png", type = "website", schema = [], noindex = false, written = languages } = Astro.props, { lang, t, to } = speak(Astro);
 const canonical = new URL(Astro.url.pathname, Astro.site).href, img = new URL(image, Astro.site).href, plain = lang === main ? Astro.url.pathname : Astro.url.pathname.replace(`/${lang}`, "") || "/";
 const full = title === site.name ? `${site.name}: ${t.common.tagline.replace(/\.$/, "")}` : `${title} | ${site.name}`;
-const org = { "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: new URL("/icon-512.png", Astro.site).href, slogan: t.common.tagline, description: t.common.describe, ...(Object.values(site.social).some(Boolean) ? { sameAs: Object.values(site.social).filter(Boolean) } : {}) };
+const org = { "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, logo: new URL("/icon-512.png", Astro.site).href, slogan: t.common.tagline, description: t.common.describe, ...(site.contactDetailsConfirmed ? { email: site.contact.email, telephone: site.contact.phone, address: site.contact.address } : {}), ...(Object.values(site.social).some(Boolean) ? { sameAs: Object.values(site.social).filter(Boolean) } : {}) };
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />

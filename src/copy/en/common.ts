@@ -7,7 +7,7 @@ export const common = {
     what: { h: "What we do", links: [["/ai-solutions/", "AI solutions"], ["/ai-websites/", "AI-powered websites"], ["/consultancy/", "Consultancy"], ["/training/", "Workshops and training"], ["/products/", "Products"]] },
     company: { h: "Company", links: [["/about/", "About"], ["/industries/", "Industries"], ["/insights/", "Insights"], ["/contact/", "Contact"]] },
     news: { h: "Insights by email", p: "One practical article when we publish. Nothing else.", email: "Email address", send: "Sign up", consent: "Send me articles by email. I can unsubscribe at any time.", tick: "Tick the box to receive articles by email." },
-    legal: [["/privacy/", "Privacy"], ["/terms/", "Terms"], ["/accessibility/", "Accessibility"]], registration: "Registration", moves: "Turn movement off", language: "Language",
+    legal: [["/privacy/", "Privacy"], ["/terms/", "Terms"], ["/accessibility/", "Accessibility"]], registration: "Company registration number", moves: "Turn movement off", language: "Language",
   },
   /** The three labels of our products, in the order of how far they are. */
   status: {

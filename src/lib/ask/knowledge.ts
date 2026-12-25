@@ -35,7 +35,7 @@ export function pages(t: Texts, s: Sources): Page[] {
   add("/insights/", t.insights.title, t.insights.lead, list(t.insights.list, s.articles.map((e) => `${e.data.title}: ${e.data.summary}`)));
   for (const e of s.articles) add(`/insights/${e.slug}/`, e.data.title, e.data.summary, plain(e.body));
   add("/about/", ab.title, ...ab.lead, `${ab.vision.h}: ${ab.vision.p}`, `${ab.mission.h}: ${ab.mission.p}`, list(ab.values.h, ab.values.items.map((i) => i.join(": "))), ...ab.new.p, ...ab.belief.p, ...ab.words.p, list(`${ab.practice.h}. ${ab.practice.p}`, ab.practice.items));
-  add("/contact/", t.contact.title, t.contact.lead, list(t.contact.direct, s.site.departments.map((d) => `${t.contact.departments[d.type]}: ${d.email}`)), list(t.contact.details, [s.site.contact.address, s.site.contact.phone, s.site.contact.hours, s.site.contact.registration]), s.site.replyWithinWorkingDays > 0 ? t.contact.reply(s.site.replyWithinWorkingDays).trim() : "");
+  add("/contact/", t.contact.title, t.contact.lead, list(t.contact.direct, s.site.departments.map((d) => `${t.contact.departments[d.type]}: ${d.email}`)), list(t.contact.details, [s.site.contact.address, s.site.contact.phone, s.site.contact.hours, s.site.contact.registration.replace(/^(?!\[)/, `${c.foot.registration} `)]), s.site.replyWithinWorkingDays > 0 ? t.contact.reply(s.site.replyWithinWorkingDays).trim() : "");
   for (const e of s.legal) add(`/${e.slug}/`, e.data.title, plain(e.body));
   return out;
 }
