@@ -1,6 +1,0 @@
----
-import Icon from "./Icon.astro";
-interface S { name: string; icon: string; summary: string; example: string; receive: string }
-const { items } = Astro.props as { items: S[] };
----
-<ul class="rows">{items.map((s) => <li id={s.icon}><Icon name={s.icon} /><div><h3>{s.name}</h3><p>{s.summary}</p></div><dl class="small"><div><dt>For example</dt><dd>{s.example}</dd></div><div><dt>You receive</dt><dd>{s.receive}</dd></div></dl></li>)}</ul>

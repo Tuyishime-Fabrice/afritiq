@@ -1,4 +1,0 @@
----
-const { steps } = Astro.props as { steps: { h: string; p: string; out: string }[] };
----
-<ol class="steps">{steps.map((s) => <li><h3>{s.h}</h3><p>{s.p}</p><p class="small muted">{s.out}</p></li>)}</ol>

@@ -28,38 +28,3 @@ export function emblem(r = 100): string[] {
     return p.map(([x, y]) => f(x * s) + "," + f(y * s)).join(" ");
   });
 }
-function bar(x: number, y: number, deg: number, len: number, w0: number, w1: number) {
-  const t = rad(deg), u = [Math.sin(t), -Math.cos(t)], n = [-u[1], u[0]];
-  return "M" + [[0, -w0 / 2], [len, -w1 / 2], [len, w1 / 2], [0, w0 / 2]].map(([a, b]) => f(x + u[0] * a + n[0] * b) + " " + f(y + u[1] * a + n[1] * b)).join("L") + "Z";
-}
-/** Labs figure: a grid of short rays, each pointing away from one focus. */
-export function field(W: number, H: number, fx: number, fy: number, step = 28, len = 18) {
-  let d = "";
-  for (let y = step / 2, j = 0; y < H + step; y += step, j++) for (let x = (j % 2 ? 0 : step / 2); x < W + step; x += step) {
-    const dx = x - fx, dy = y - fy; if (Math.abs(dx) + Math.abs(dy) < step * 2.1) continue;
-    const deg = (Math.atan2(dx, -dy) * 180) / Math.PI, w = weight(deg) * len * 3.1, t = rad(deg);
-    d += bar(x - (Math.sin(t) * len) / 2, y + (Math.cos(t) * len) / 2, deg, len, w * 0.62, w);
-  }
-  return d;
-}
-/** Advisory figure: long rays that meet at an open centre. */
-export function converge(W: number, H: number, cx: number, cy: number, open: number, rays = 48) {
-  let d = ""; const reach = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 20;
-  for (let k = 0; k < rays; k++) {
-    const deg = (k * 360) / rays, t = rad(deg), s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t)), card = deg % 90 === 0, st = card ? open * 1.36 : open / (s + c), w = weight(deg) * 0.8;
-    d += bar(cx + Math.sin(t) * st, cy - Math.cos(t) * st, deg, reach - st, w * st * 1.15, w * reach);
-  }
-  return d;
-}
-/** Academy figure: quarter emblems set side by side, each larger than the last. */
-export function growth(sizes: number[], base: number, gap = 12) {
-  let d = "", x = 0;
-  for (const r of sizes) {
-    for (let k = 0; k <= 12; k++) {
-      const deg = 270 + k * 15, t = rad(deg), s = Math.abs(Math.sin(t)), c = Math.abs(Math.cos(t)), card = k % 6 === 0, st = card ? r * 0.57 : (r * 0.42) / (s + c), w = weight(deg) * r, half = k === 0 || k === 12;
-      d += bar(x + r + Math.sin(t) * st, base - Math.cos(t) * st - (half ? w / 4 : 0), deg, r - st, w * (half ? 0.5 : 0.62), w * (half ? 0.5 : 1));
-    }
-    x += r * 2 + gap;
-  }
-  return { d, width: x - gap };
-}

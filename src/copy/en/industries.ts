@@ -1,7 +1,7 @@
 export const industries = {
   title: "Industries", description: "How AFRITIQ can help in financial services, education, agriculture, healthcare administration, government, NGOs, recruitment and growing enterprises.",
   h: "Sectors where we can help.", lead: "For each one: where data and AI tend to earn their keep, and the question we would ask before anything else. These describe what we offer. When we have results to show, we will publish them here with the client's permission.",
-  jump: "Sectors", uses: "Where it helps", first: "We would look at first", picture: "A ring of 24 rays, three for each of the eight sectors.",
+  jump: "Sectors", uses: "Where it helps", first: "We would look at first",
   /** Eight sectors, three rays each. */
   items: [
     { id: "financial-services", name: "Financial services", summary: "Banks, microfinance institutions, insurers and payment companies hold rich data under strict rules. The work is to use it well without weakening control.", uses: ["Document checks during customer onboarding", "Early warning on repayment problems", "Transaction monitoring that staff can explain", "Management reporting from one agreed source"], first: "Which decisions need an explanation a regulator or customer would accept." },

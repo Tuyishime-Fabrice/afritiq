@@ -1,7 +1,0 @@
----
-import { icons } from "@/lib/icons";
-interface Props { name: string; size?: number; class?: string }
-const { name, size = 48, class: c } = Astro.props;
-const [line, bar] = icons[name] ?? icons.insights;
----
-<svg class:list={["icon", c]} width={size} height={size} viewBox="0 0 48 48" aria-hidden="true"><path class="l" d={line}/><path class="b" d={bar}/></svg>

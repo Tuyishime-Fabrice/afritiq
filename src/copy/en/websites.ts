@@ -34,7 +34,7 @@ export const websites = {
   ] },
   never: { h: "What it never does", items: [["It never pretends to be a person.", "It says that it is an AI, in its first sentence and beside every answer."], ["It never invents an answer.", "When it does not know, it says so and passes the question to you."]] },
   form: {
-    h: "Ask for your website", p: "Tell us who your customers are and what they ask most. We reply with questions, an outline and a price.", business: "Name of your business or organization", businessSay: "Enter the name of your business or organization.", sector: "What it is", other: "Something else", site: "Address of your present website", siteHint: "If you have one.",
+    h: "Ask for your website", p: "Tell us who your customers are and what they ask most. We reply with questions, an outline and a price.", business: "Name of your business or organization", businessSay: "Enter the name of your business or organization.", sector: "What it is", other: "Something else", site: "Address of your present website", 
     wants: "What should it do?", every: "Choose everything that applies", options: ["Answer customers' questions", "Take bookings or orders", "Show products or services", "Support our marketing", "Speak more than one language", "I am not sure yet"], message: "What do your customers ask most?", messageSay: "Tell us in a sentence or two what the website should do.", hint: "A few plain sentences are enough. Please leave out confidential data.", send: "Send request",
   },
   last: { h: "Not sure you need a new website?", p: "Send us the address of the one you have. We will tell you whether an assistant can be added to it." },
