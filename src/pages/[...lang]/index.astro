@@ -18,7 +18,7 @@ const whole = (s: string) => s.replace(/\S+-\S+/g, (w) => `<span class="nb">${w}
       </div></section>
       <section class="act" id="ai-solutions" data-mark="1"><div class="wrap">
         <div class="say"><h2>{h.solutions.h}</h2><p class="lead">{h.solutions.lead}</p>
-          <div class="ask"><div class="asks" role="group" aria-label={h.solutions.ask}>{W.questions.map((q, i) => <button type="button" data-ask aria-pressed={i ? "false" : "true"}>{q.ask}</button>)}</div>
+          <div class="ask"><p class="asked-plain">{W.questions[0].ask}</p><div class="asks" role="group" aria-label={h.solutions.ask}>{W.questions.map((q, i) => <button type="button" data-ask aria-pressed={i ? "false" : "true"}>{q.ask}</button>)}</div>
             <p class="answer" role="status">{W.questions[0].answer}</p><p class="caption muted">{h.solutions.note}</p></div>
           <p class="foot-line"><a class="go" href={to("/ai-solutions/")}>{h.solutions.go}</a><span class="small muted">{h.solutions.by}</span></p></div>
         {W.questions.map((q, i) => <Still art={decision(i)} q={i} class={i ? undefined : "on"} label={h.solutions.picture(q.from.join(", ").toLowerCase(), q.to[QUESTIONS[i].choice])} />)}

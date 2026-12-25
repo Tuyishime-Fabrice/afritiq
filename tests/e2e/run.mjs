@@ -1,130 +1,14 @@
 /** Browser checks against the built site. Usage: npm run build && npm run test:e2e
-    The checks run in five parts side by side, each with its own server. One part alone: PART=forms npm run test:e2e
+    Every part has a server of its own, and as many parts run at once as the computer has cores. One part alone: PART=forms npm run test:e2e
     Set BROWSER_CHANNEL=chrome to use an installed Chrome, or BROWSER_PATH to name the program. */
-import { chromium } from "playwright"; import { spawn } from "node:child_process"; import http from "node:http"; import { readFileSync, readdirSync, statSync } from "node:fs"; import assert from "node:assert/strict"; import { createRequire } from "node:module"; import path from "node:path"; import { gzipSync } from "node:zlib";
-const PARTS = ["pages-1", "pages-2", "facts", "forms", "motion"], PART = process.env.PART;
-if (!PART) {
-  const done = await Promise.all(PARTS.map((p) => new Promise((ok) => { let text = ""; const c = spawn(process.execPath, [new URL(import.meta.url).pathname], { env: { ...process.env, PART: p } }); for (const o of [c.stdout, c.stderr]) o.on("data", (d) => (text += d)); c.on("close", (code) => { console.log(`-- ${p}\n${text.trim()}`); ok(code); }); })));
-  const bad = done.filter(Boolean).length; console.log(bad ? `\n${bad} of ${PARTS.length} parts failed` : "\nAll browser checks passed"); process.exit(bad ? 1 : 0);
-}
-assert.ok(PARTS.includes(PART), `There is no part "${PART}". Choose from: ${PARTS.join(", ")}`);
-const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"), PORT = 4399 + PARTS.indexOf(PART), BASE = `http://127.0.0.1:${PORT}`, mails = []; let failMail = false;
-const mock = http.createServer((q, r) => { let b = ""; q.on("data", (c) => (b += c)); q.on("end", () => { if (failMail) { r.statusCode = 500; return r.end(); } mails.push(JSON.parse(b)); r.end("{}"); }); }).listen(0);
-const server = spawn(process.execPath, ["dist/server/entry.mjs"], { env: { ...process.env, HOST: "127.0.0.1", PORT, MAIL_FROM: "AFRITIQ <web@example.org>", RESEND_API_KEY: "test", RESEND_API_URL: `http://127.0.0.1:${mock.address().port}`, MAIL_ACKNOWLEDGE: "yes" }, stdio: "inherit" });
-for (let i = 0; i < 100; i++) { try { await fetch(BASE); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
-const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
-const pages = walk("dist/client").filter((f) => f.endsWith(".html") && !f.includes("/admin/") && !/http-equiv="refresh"/i.test(readFileSync(f, "utf8"))).map((f) => "/" + path.relative("dist/client", f).replace(/index\.html$/, "")).map((p) => (p === "/404.html" ? "/no-such-page/" : p)).sort();
-const b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL, executablePath: process.env.BROWSER_PATH || undefined, args: ["--disable-background-networking"] }); let failed = 0;
-/** Runs a check if it belongs to this part. */
-const step = async (part, n, f) => { if (part !== PART) return; try { await f(); console.log("ok   " + n); } catch (e) { failed++; console.log("FAIL " + n + "\n     " + String(e.message).split("\n").slice(0, 6).join("\n     ")); } };
+import { spawn } from "node:child_process"; import { availableParallelism } from "node:os";
 
-for (const half of [0, 1]) await step(`pages-${half + 1}`, `${pages.filter((_, i) => i % 2 === half).length} of ${pages.length} pages: no accessibility violations, console errors, or sideways scrolling at 360, 768 and 1280`, async () => {
-  const bad = [];
-  for (const p of pages.filter((_, i) => i % 2 === half)) for (const w of [1280, 768, 360]) {
-    const g = await b.newPage({ viewport: { width: w, height: 800 }, bypassCSP: false }); g.on("console", (m) => { if (m.type() === "error" && !(p === "/no-such-page/" && /404/.test(m.text()))) bad.push(`${p} @${w} console: ${m.text().slice(0, 160)}`); });
-    await g.goto(BASE + p); await g.waitForLoadState("load"); if (await g.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push(`${p} @${w} scrolls sideways`);
-    if (w !== 768) { const c = await b.newContext({ viewport: { width: w, height: 800 }, bypassCSP: true, reducedMotion: "reduce" }), a = await c.newPage(); await a.goto(BASE + p); await a.evaluate(axe); const r = await a.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] })); for (const v of r.violations) bad.push(`${p} @${w} ${v.id}: ${v.nodes[0].target} (${v.nodes.length})`); await c.close(); }
-    await g.close();
-  }
-  assert.deepEqual([...new Set(bad)], []);
+const PARTS = [["inner", 4], ["home", 2], ["forms", 2], ["still", 1], ["moving", 1], ["pages", 2], ["facts", 1], ["ask", 1]].flatMap(([name, n]) => Array.from({ length: n }, (_, i) => [name, `${i + 1}/${n}`])), want = process.env.PART, list = PARTS.map(([name, share], i) => ({ name, share, port: 4399 + i })).filter((p) => !want || p.name === want);
+if (!list.length) { console.log(`There is no part "${want}". Choose from: ${[...new Set(PARTS.map(([name]) => name))].join(", ")}`); process.exit(1); }
+let bad = 0; const from = Date.now(), todo = [...list];
+const one = ({ name, share, port }) => new Promise((ok) => {
+  let text = ""; const start = Date.now(), c = spawn(process.execPath, [new URL(`./${name}.mjs`, import.meta.url).pathname], { env: { ...process.env, PORT: String(port), SHARE: share } }); for (const o of [c.stdout, c.stderr]) o.on("data", (d) => (text += d));
+  c.on("close", (code) => { if (code) bad++; console.log(`-- ${name}${share === "1/1" ? "" : ` ${share}`}, ${Math.round((Date.now() - start) / 1000)} s\n${text.trim()}`); ok(); });
 });
-await step("facts", "every internal link and anchor leads somewhere", async () => {
-  const g = await b.newPage(), bad = [], ids = {}, links = new Set();
-  for (const p of pages) { await g.goto(BASE + p); ids[p] = new Set(await g.$$eval("[id]", (e) => e.map((x) => x.id))); for (const h of await g.$$eval("a[href]", (e) => e.map((x) => x.href))) if (h.startsWith(BASE)) links.add(h.slice(BASE.length)); }
-  for (const l of links) { if (l.startsWith("/no-such-page/")) continue; const [u, hash] = l.split("#"), clean = u.split("?")[0]; const r = await g.request.get(BASE + clean); if (!r.ok()) bad.push(`${l} -> ${r.status()}`); else if (hash && ids[clean] && !ids[clean].has(hash)) bad.push(`${l} -> no #${hash}`); }
-  assert.deepEqual(bad, []);
-});
-await step("facts", "each page has its own title, description, one h1 and valid structured data", async () => {
-  const g = await b.newPage(), seen = new Map(); for (const p of pages) { await g.goto(BASE + p); const m = await g.evaluate(() => ({ t: document.title, d: document.querySelector("meta[name=description]")?.content, h: document.querySelectorAll("h1").length, j: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)["@type"]) })); assert.ok(m.t && m.d?.length > 20 && m.d.length <= 175, `${p} description ${m.d?.length}`); assert.equal(m.h, 1, p + " h1"); assert.ok(m.j.includes("Organization")); assert.ok(!seen.has(m.t), `${p} repeats the title of ${seen.get(m.t)}`); seen.set(m.t, p); }
-});
-await step("forms", "consultation form: blocks empty steps, keeps answers after a reload, delivers", async () => {
-  const g = await b.newPage(); await g.goto(BASE + "/consultancy/#inquiry"); const f = g.locator("form.consult"); await f.getByRole("button", { name: "Continue" }).click(); await f.getByText("Choose at least one area.").waitFor();
-  await f.getByLabel("Business intelligence", { exact: true }).check(); await f.getByLabel("What problem or decision").fill("Two departments report different sales totals every month."); await f.getByRole("button", { name: "Continue" }).click(); await f.getByLabel("Name of the organization").fill("Example Cooperative");
-  await g.reload(); assert.ok(await f.getByLabel("Business intelligence", { exact: true }).isChecked()); await f.getByRole("button", { name: "Continue" }).click(); assert.equal(await f.getByLabel("Name of the organization").inputValue(), "Example Cooperative"); await f.getByLabel("Sector").selectOption("Agriculture"); await f.getByRole("button", { name: "Continue" }).click();
-  await f.getByLabel("Your name").fill("Test Person"); await f.getByLabel("Work email").fill("person@example.org"); await f.getByRole("button", { name: "Send request" }).click(); await f.getByText("Tick the box").waitFor(); await f.getByRole("checkbox", { name: /AFRITIQ may use/ }).check(); await g.waitForTimeout(2600);
-  const n = mails.length; await f.getByRole("button", { name: "Send request" }).click(); await g.getByText("Your message has been sent.").waitFor(); assert.match(await g.locator(".sent").innerText(), /AQ-\d{6}-/); assert.equal(mails[n].to[0], "advisory@afritiq.com"); assert.match(mails[n].text, /Areas: Business intelligence/); assert.match(mails[n].text, /Sector: Agriculture/); assert.equal(mails[n + 1].to[0], "person@example.org");
-});
-await step("forms", "contact form: subject changes the questions and the destination", async () => {
-  const g = await b.newPage(); await g.goto(BASE + "/contact/?type=partnership"); const f = g.locator("form[data-chooser]"); assert.ok(await f.getByLabel("Kind of partnership").isVisible()); assert.ok(!(await f.locator("[data-org-optional]").isVisible()), "an organization is needed for a partnership, so it is not called optional"); await f.getByRole("button", { name: "Send message" }).click(); await f.getByText("Enter your organization's name.").waitFor(); await f.getByLabel("What is your message about?").selectOption("training"); assert.ok(await f.getByLabel("Number of learners").isVisible()); assert.ok(await f.locator("[data-org-optional]").isVisible()); assert.ok(!(await f.getByLabel("Kind of partnership").isVisible()));
-  await f.getByLabel("What is your message about?").selectOption("consultancy"); assert.ok(await f.getByRole("link", { name: "Open the consultation form" }).isVisible()); await f.getByLabel("What is your message about?").selectOption("training"); await f.getByLabel("Your name").fill("Test Person"); await f.getByLabel("Email address").fill("t@example.org"); await f.getByLabel("Training", { exact: true }).selectOption("AI for MEAL"); await f.getByRole("checkbox").check(); await g.waitForTimeout(2600); const n = mails.length; await f.getByRole("button", { name: "Send message" }).click(); await g.getByText("Your message has been sent.").waitFor(); assert.equal(mails[n].to[0], "academy@afritiq.com"); assert.match(mails[n].text, /Training: AI for MEAL/);
-});
-await step("forms", "a field with a problem is outlined in the error colour and described", async () => {
-  const g = await b.newPage(); await g.goto(BASE + "/contact/"); await g.locator("form").getByRole("button", { name: /send/i }).click(); const i = g.locator("form input[aria-invalid=true]").first(); await i.waitFor();
-  const r = await i.evaluate((e) => { const c = getComputedStyle(e), p = document.createElement("i"); p.style.color = "var(--error)"; e.parentElement.append(p); const want = getComputedStyle(p).color; p.remove(); return { got: c.borderTopColor, want, width: c.borderTopWidth, text: document.getElementById(e.getAttribute("aria-describedby"))?.textContent }; });
-  assert.equal(r.got, r.want); assert.equal(r.width, "2px"); assert.ok(r.text?.length > 5); await g.close();
-});
-await step("forms", "when email delivery fails the visitor is told, and nothing typed is lost", async () => {
-  failMail = true; const g = await b.newPage(); await g.goto(BASE + "/products/recruitment-intelligence-engine/#demo"); const f = g.locator("main form"); await f.getByLabel("Your name").fill("Test Person"); await f.getByLabel("Email address").fill("t@example.org"); await f.getByLabel("Message").fill("We use an in-house platform."); await f.getByRole("checkbox").check(); await g.waitForTimeout(2600); await f.getByRole("button", { name: "Send message" }).click(); await f.getByText("did not go through").waitFor(); assert.equal(await f.getByLabel("Message").inputValue(), "We use an in-house platform."); failMail = false;
-});
-await step("forms", "works without JavaScript: menu, all form steps, and a plain form post", async () => {
-  const c = await b.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 800 } }), g = await c.newPage(); await g.goto(BASE + "/consultancy/"); await g.locator(".menu summary").click(); assert.ok(await g.locator(".menu nav a").first().isVisible()); await g.locator(".menu summary").click(); assert.ok(await g.getByLabel("Work email").isVisible());
-  await g.getByLabel("AI strategy", { exact: true }).check(); await g.getByLabel("What problem or decision").fill("We were offered an AI tool and want a second opinion."); await g.getByLabel("Name of the organization").fill("Example Ltd"); await g.getByLabel("Your name").fill("Test Person"); await g.getByLabel("Work email").fill("nojs@example.org"); await g.getByRole("checkbox", { name: /AFRITIQ may use/ }).check(); const n = mails.length; await g.getByRole("button", { name: "Send request" }).click(); await g.waitForURL(/contact\/sent/); assert.match(mails[n].text, /nojs@example.org/); await c.close();
-});
-await step("forms", "behind an HTTPS proxy: our own form is accepted, visitors are counted separately, other sites are refused", async () => {
-  const site = new URL(process.env.SITE_URL || "https://afritiq.com"), good = { type: "general", name: "Test Person", email: "p@example.org", consent: "yes", message: "Sent through the proxy, as on the real server." };
-  const post = (form, visitor, origin = site.origin) => new Promise((ok, no) => { const body = new URLSearchParams(form).toString(), q = http.request({ host: "127.0.0.1", port: PORT, path: "/api/inquiry/", method: "POST", headers: { Host: site.host, Origin: origin, Accept: "application/json", "X-Forwarded-Proto": "https", "X-Forwarded-Host": site.host, "X-Forwarded-For": visitor, "Content-Type": "application/x-www-form-urlencoded", "Content-Length": Buffer.byteLength(body) } }, (r) => { r.resume(); r.on("end", () => ok(r.statusCode)); }); q.on("error", no); q.end(body); });
-  const n = mails.length; assert.equal(await post(good, "203.0.113.5"), 200); assert.equal(mails[n].to[0], "info@afritiq.com"); assert.equal(await post(good, "203.0.113.5", "https://evil.example"), 403);
-  let last = 0; for (let i = 0; i < 24; i++) last = await post({ type: "general" }, "203.0.113.6"); assert.equal(last, 429); assert.equal(await post({ type: "general" }, "203.0.113.7"), 422);
-});
-await step("forms", "spam checks and cross-site posts are turned away quietly", async () => {
-  const n = mails.length, g = await b.newPage(); await g.goto(BASE + "/contact/"); const good = { type: "general", name: "Bot", email: "b@example.org", consent: "yes", message: "Buy my product today please" };
-  const q = (form) => g.evaluate(async (f) => { const r = await fetch("/api/inquiry/", { method: "POST", body: new URLSearchParams(f), headers: { Accept: "application/json" } }); return r.status; }, form);
-  assert.equal(await q({ ...good, website: "http://spam" }), 200); assert.equal(await q({ ...good, startedAt: String(Date.now()) }), 200); assert.equal(await q({ type: "general" }), 422); assert.equal(mails.length, n);
-  const x = await fetch(BASE + "/api/inquiry/", { method: "POST", body: new URLSearchParams(good), headers: { Origin: "https://evil.example" } }); assert.equal(x.status, 403);
-  let last = 0; for (let i = 0; i < 24; i++) last = await q({ type: "general" }); assert.equal(last, 429);
-});
-await step("facts", "the twelve trainings each have a page, with the training already chosen in its form, and old addresses lead on", async () => {
-  const g = await b.newPage(); await g.goto(BASE + "/training/"); const links = await g.$$eval(".programmes a", (e) => e.map((x) => x.getAttribute("href"))); assert.equal(links.length, 12);
-  for (const l of links) { await g.goto(BASE + l); const name = await g.locator("h1").innerText(), chosen = await g.locator('main form [name="training"]').inputValue(); assert.ok(name.startsWith(chosen) && chosen.length > 5, `${l}: ${chosen}`); }
-  for (const [from, to] of [["/solutions/", "/ai-solutions/"], ["/advisory/", "/consultancy/"], ["/academy/", "/training/"], ["/academy/ai-for-leaders/", "/training/"]]) { await g.goto(BASE + from); await g.waitForURL(BASE + to, { timeout: 5000 }); }
-});
-await step("facts", "Home loads at most 150 KB of compressed script, and nothing from other websites", async () => {
-  const g = await b.newPage(), scripts = new Map(), others = []; g.on("response", async (r) => { const u = r.url(); if (!u.startsWith(BASE) && !u.startsWith("data:") && !u.startsWith("blob:")) others.push(u); if (/javascript/.test(r.headers()["content-type"] ?? "")) scripts.set(u, await r.body()); });
-  await g.goto(BASE + "/"); await g.waitForLoadState("networkidle"); const size = [...scripts.values()].reduce((n, x) => n + gzipSync(x).length, 0); assert.ok(size > 5000 && size <= 150 * 1024, `${size} bytes`); assert.deepEqual(others, []); console.log(`     ${(size / 1024).toFixed(1)} KB of script in ${scripts.size} files`);
-});
-/** Scrolls Home to a place in the story: even numbers begin a flight, odd numbers begin the time a text stands beside its picture. */
-const to = async (g, S, wait = 1100) => { await g.evaluate((S) => { const r = document.querySelector(".story"), acts = [...r.querySelectorAll(".act")], k = [0]; for (const a of acts.slice(1)) { const say = a.querySelector(".say"), pin = parseFloat(getComputedStyle(say).top) || 0; k.push(a.offsetTop - pin, a.offsetTop + a.offsetHeight - pin - say.offsetHeight); } k.push(r.querySelector(".wheel").getBoundingClientRect().bottom - r.getBoundingClientRect().top - innerHeight * 1.03); const j = Math.min(8, Math.floor(S)); scrollTo({ top: r.getBoundingClientRect().top + scrollY + k[j] + (k[j + 1] - k[j]) * (S - j), behavior: "instant" }); }, S); await g.waitForTimeout(wait); };
-/** How much of the canvas is painted, in thousandths. */
-const paint = (g, q) => g.evaluate((q) => { const c = document.querySelector(q), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4 * 97) if (d[i] > 40) n++; return Math.round((n * 1000) / (d.length / (4 * 97))); }, q);
-for (const [what, size] of [["computer", { width: 1280, height: 800 }], ["phone", { width: 390, height: 780 }]]) await step("motion", `story on a ${what}: a picture for each service, forwards and backwards, and the bars become the dial`, async () => {
-  const c = await b.newContext({ viewport: size, isMobile: what === "phone", hasTouch: what === "phone" }), g = await c.newPage(), errors = []; g.on("pageerror", (e) => errors.push(e.message)); await g.goto(BASE + "/"); await g.waitForTimeout(2300); assert.ok((await paint(g, ".sky canvas")) > 30, "the emblem is there");
-  const seen = []; for (const S of [1.9, 3.95, 5.9, 7.5]) { await to(g, S); assert.ok((await paint(g, ".sky canvas")) > 3, `a picture at ${S}`); seen.push(await g.locator(".act .say h2").evaluateAll((e) => e.findIndex((h) => { const r = h.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }))); } assert.deepEqual(seen, [0, 1, 2, 3], "each picture stands beside its own text");
-  assert.ok(await g.locator(".wheel.away").count(), "the dial waits for the bars"); await to(g, 9); await g.waitForFunction(() => !document.querySelector(".wheel.away")); assert.ok((await paint(g, ".wheel canvas")) > 20, "the wheel has landed"); assert.equal(await paint(g, ".sky canvas"), 0, "and the story has handed it over");
-  await to(g, 1.9); assert.ok(await g.locator(".wheel.away").count(), "backwards the wheel leaves again"); assert.ok((await paint(g, ".sky canvas")) > 8); await to(g, 0); assert.ok((await paint(g, ".sky canvas")) > 30, "and is the emblem again"); assert.deepEqual(errors, []); await c.close();
-});
-for (const reducedMotion of ["no-preference", "reduce"]) await step("motion", `the bar in the header follows the page, also after a jump to the end (${reducedMotion === "reduce" ? "less motion" : "movement on"})`, async () => {
-  const c = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion }), g = await c.newPage(); await g.goto(BASE + "/"); await g.waitForTimeout(400);
-  const marked = () => g.evaluate(() => { const i = document.querySelector(".top .bar i"); if (!i.classList.contains("on")) return ""; const x = i.style.getPropertyValue("--x"); return [...document.querySelectorAll(".top .bar a")].find((a) => `${a.offsetLeft}px` === x)?.textContent ?? "?"; });
-  const show = async (q) => { await g.evaluate((q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + Math.min(r.height / 2, innerHeight * 0.55) - innerHeight / 2, behavior: "instant" }); }, q); await g.waitForTimeout(250); return marked(); };
-  assert.equal(await marked(), ""); const seen = []; for (const q of ["#ai-solutions", "#ai-websites", "#consultancy", "#training", "#trainings", '[data-mark="5"]', ".sectors", '[data-mark="6"]']) seen.push(await show(q)); assert.deepEqual(seen, ["AI solutions", "AI-powered websites", "Consultancy", "Training", "Training", "Products", "", "Insights"]);
-  await g.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await g.waitForTimeout(500); assert.equal(await marked(), ""); await g.evaluate(() => scrollTo({ top: 1e6, behavior: "instant" })); await g.waitForTimeout(400); assert.equal(await marked(), ""); assert.equal(await g.locator(".wheel.away").count(), 0, "the dial is ready for the way back");
-  await c.close();
-});
-await step("motion", "the moving version of Home has no accessibility violations at the top, at every service and at the dial", async () => {
-  const bad = []; for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 780 }]) { const c = await b.newContext({ viewport: size, bypassCSP: true }), g = await c.newPage(); await g.goto(BASE + "/"); await g.evaluate(axe); for (const S of [0, 1.9, 3.95, 5.9, 9]) { await to(g, S, 700); const r = await g.evaluate(() => window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] })); for (const v of r.violations) bad.push(`${size.width} at ${S} ${v.id}: ${v.nodes[0].target}`); } await c.close(); }
-  assert.deepEqual([...new Set(bad)], []);
-});
-await step("motion", "scripts that have started are never taken back, on pages with and without a dial", async () => {
-  const pagesNow = await Promise.all(["/", "/training/", "/about/", "/consultancy/"].map(async (p) => { const g = await b.newPage(); await g.goto(BASE + p); return [p, g]; })); await new Promise((r) => setTimeout(r, 6600));
-  for (const [p, g] of pagesNow) { assert.deepEqual(await g.evaluate(() => ["js", "run", "live"].filter((c) => !document.documentElement.classList.contains(c))), [], p); await g.close(); }
-});
-await step("motion", "the network answers three questions, by mouse and by key", async () => {
-  const g = await b.newPage({ viewport: { width: 1280, height: 800 } }); await g.goto(BASE + "/"); await to(g, 1.3); const answers = new Set([await g.locator(".answer").innerText()]);
-  await g.getByRole("button", { name: "Who should read this letter?" }).click(); answers.add(await g.locator(".answer").innerText()); await g.getByRole("button", { name: "Will we run out before Friday?" }).focus(); await g.keyboard.press("Enter"); answers.add(await g.locator(".answer").innerText()); assert.equal(answers.size, 3); assert.equal(await g.locator('[data-ask][aria-pressed="true"]').innerText(), "Will we run out before Friday?"); await g.close();
-});
-await step("motion", "the dial turns by keys, buttons, list, names and dragging, and says what it shows", async () => {
-  const g = await b.newPage({ viewport: { width: 1280, height: 800 } }); await g.goto(BASE + "/training/"); await g.locator("#dial").scrollIntoViewIfNeeded(); const at = (n) => g.waitForFunction((n) => document.querySelector(".dial .nr").textContent === `${n} of 12` && document.querySelector('.dial [aria-checked="true"]').dataset.k === String(n - 1) && document.querySelectorAll(".twelve>li.on").length === 1, n, { timeout: 6000 });
-  await g.locator('[role="radio"][aria-checked="true"]').focus(); await g.keyboard.press("ArrowDown"); await at(2); await g.keyboard.press("ArrowUp"); await g.keyboard.press("ArrowUp"); await at(12); await g.keyboard.press("Home"); await at(1); await g.getByRole("button", { name: "Next", exact: true }).click(); await at(2); await g.getByRole("button", { name: "Back", exact: true }).click(); await at(1);
-  await g.getByLabel("Choose a training").selectOption({ label: "IoT and Robotics" }); await at(10); await g.waitForFunction(() => /^10 of 12: IoT and Robotics\. For technicians/.test(document.querySelector("[data-said]").textContent)); for (const n of ["Left", "Up", "Down", "Right"]) await g.getByRole("button", { name: n, exact: true }).click();
-  const w = await g.locator(".wheel").boundingBox(); await g.waitForTimeout(500); await g.mouse.move(w.x + w.width * 0.4, w.y + w.height / 2); await g.mouse.down(); for (let i = 1; i <= 8; i++) { await g.mouse.move(w.x + w.width * 0.4 - i * 3, w.y + w.height / 2 - i * 12); await g.waitForTimeout(20); } await g.waitForTimeout(150); await g.mouse.up(); await at(11);
-  await g.locator('[data-k="11"]').click(); await at(12); await g.getByLabel("Choose a training").selectOption({ label: "AI for Project Management" }); await at(2); await g.getByLabel("Days late").fill("4"); assert.equal(await g.locator(".pull output").innerText(), "4 days late"); await g.close();
-});
-await step("motion", "less motion: still pictures with the same story, the dial turns at once, and the visitor can switch", async () => {
-  const c = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" }), g = await c.newPage(); await g.goto(BASE + "/"); const live = () => g.evaluate(() => document.documentElement.classList.contains("live")); assert.equal(await live(), false); assert.equal(await g.locator(".act .still:visible").count(), 5); assert.equal(await g.locator(".sky").isVisible(), false);
-  await g.getByRole("button", { name: "Next", exact: true }).click(); await g.waitForFunction(() => document.querySelector(".nr").textContent === "2 of 12", null, { timeout: 400 }); assert.ok((await paint(g, ".world canvas")) > 8, "a still picture of the training");
-  await g.getByRole("button", { name: "Turn movement on" }).click(); assert.equal(await live(), true); assert.ok(await g.locator(".sky").isVisible()); await g.reload(); assert.equal(await live(), true, "the choice is kept"); await g.getByRole("button", { name: "Turn movement off" }).click(); assert.equal(await live(), false); assert.equal(await g.locator(".act .still:visible").count(), 5); await c.close();
-});
-await step("motion", "without scripts: the four services with their pictures, and twelve trainings with links", async () => {
-  const c = await b.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } }), g = await c.newPage(); await g.goto(BASE + "/"); assert.equal(await g.locator(".act .still:visible").count(), 5); assert.equal(await g.locator(".twelve>li:visible a").count(), 12); assert.equal(await g.locator(".twelve .still:visible").count(), 12); assert.equal(await g.locator(".dial button:visible").count(), 0, "no button that does nothing"); await c.close();
-});
-await b.close(); server.kill(); mock.close(); process.exit(failed ? 1 : 0);
+await Promise.all(Array.from({ length: Math.max(2, availableParallelism()) }, async () => { while (todo.length) await one(todo.shift()); }));
+console.log(bad ? `\n${bad} of ${list.length} parts failed` : `\nAll browser checks passed in ${Math.round((Date.now() - from) / 1000)} s`); process.exit(bad ? 1 : 0);

@@ -35,7 +35,7 @@ if (root) {
     chosen = boxes.map((o) => o.checked); const g = grid(s.w, s.h); for (let i = 0; i < COUNT; i++) { const t = (run - (i % g.cols) * 0.014) / 0.42; from[i] = t >= 1 ? goal[i] : t <= 0 ? from[i] : lerp(from[i], goal[i], back(t, 1.1)); goal[i] = share(i, chosen); } run = 0;
     const n = found(chosen); $("[data-found]").textContent = !chosenOf(chosen) ? say.nothing : n === 1 ? say.one : say.many.replace("#", String(n)); low = false; at = ranked(chosen)[0]; list(); s.wake();
   }); });
-  rows.forEach((b) => { b.onclick = () => { at = +b.dataset.i!; list(); }; }); bottom.onclick = () => { low = !low; at = -1; list(); };
+  rows.forEach((b) => { b.disabled = false; b.onclick = () => { at = +b.dataset.i!; list(); }; }); bottom.onclick = () => { low = !low; at = -1; list(); };
   yes.onclick = () => { if (said.has(at)) said.delete(at); else said.set(at, "yes"); read(); }; no.onclick = () => { said.set(at, "no"); read(); yes.focus(); };
   onMoves(() => s.paint());
 }

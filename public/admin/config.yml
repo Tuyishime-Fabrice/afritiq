@@ -39,7 +39,6 @@ collections:
       - { name: name, label: Product name, widget: string }
       - { name: status, label: Stage, widget: select, options: [{ label: In development, value: development }, { label: In pilot, value: pilot }, { label: Launched, value: launched }], hint: "Change this only when it is true. It appears everywhere the product is mentioned." }
       - { name: order, label: Order in the list, widget: number, default: 10 }
-      - { name: icon, label: Icon name, widget: string, default: ai-apps, hint: "See 01_BRAND_IDENTITY/icons" }
       - { name: tagline, label: One-line description, widget: string }
       - { name: summary, label: Overview, widget: text }
       - { name: problem, label: Problem it solves, widget: text }

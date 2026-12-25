@@ -31,8 +31,8 @@ export const world = (k: number) => { const w = worlds()[k], t = w.still || w.ta
 export const sector = (k: number, onForest = false) => { const pen = svgPen(); draw(pen, onForest ? three({ x: 0, y: 0, s: 100 }, k, C.moss, C.emerald) : three({ x: 0, y: 0, s: 100 }, k)); return pen.toString(); };
 /** The dial seen from above, turned to training number `k`, on a box of 1000 by 210. */
 export const turned = (k: number) => write(wheel(above(1000), -(STEP * k + OFF), C.emerald, C.moss).filter((b) => b.y < 260 && b.x > -80 && b.x < 1080));
-/** The 212 applications of the product concept, on a box of 720 by 120. */
-export const applicants = () => { const pen = svgPen(); draw(pen, field(FIRST, 720, 120)); return pen.toString(); };
+/** The 212 applications of the product concept, on a box of 720 by 120, or of another size. */
+export const applicants = (w = 720, h = 120) => { const pen = svgPen(); draw(pen, field(FIRST, w, h)); return pen.toString(); };
 /** Three divisions, eight rays each, a little apart. */
 export const threeParts = () => write(parts(0, 0, 88, 0.12));
 /** The emblem with `n` of its 24 rays lit, for how far a product is. */

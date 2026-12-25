@@ -65,5 +65,5 @@ body{overflow-x:clip} .locked{overflow:hidden}
 .contact-side h2{font-size:1.2rem;font-weight:600} .contact-side dl{display:grid;gap:.9rem} .contact-side dt{color:var(--muted)} .contact-side dd{margin:0} .contact-side address{font-style:normal;line-height:1.8} .contact-side .caption{margin-top:.6rem}
 .err{font-size:var(--t-caption);color:var(--error);font-weight:500;margin-top:.5rem}
 /* What the scripts are about to show or hide is already so at first paint, so nothing jumps while the page loads. Without JavaScript every step stays visible and the filters are left out. */
-@media(scripting:enabled){.consult:not([data-on]) [data-step]~[data-step],.consult:not([data-on]) [data-send]{display:none}}
-@media(scripting:none){.filters,.consult .progress,.consult [data-next]{display:none}}
+.js .consult:not([data-on]) :is([data-step]~[data-step],[data-send]){display:none}
+:root:not(.js) :is(.filters,.consult .progress,.consult [data-next]){display:none}

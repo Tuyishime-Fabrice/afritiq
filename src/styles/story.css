@@ -5,7 +5,7 @@
 .say .foot-line{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.6rem;margin-top:.3rem} .say .foot-line .go{min-height:2.75rem}
 .asks{display:flex;flex-wrap:wrap;gap:.5rem} .asks button{min-height:2.75rem;padding:.45rem 1.05rem;border:1.5px solid var(--field-line);border-radius:var(--r-pill);background:none;color:var(--ivory);font-weight:600;font-size:var(--t-small);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s} .asks button:hover{border-color:var(--ivory)} .asks button[aria-pressed="true"]{background:var(--emerald);border-color:var(--emerald);color:var(--forest)}
 .answer{position:relative;padding-left:2rem;color:var(--ivory);min-height:3.3em} .answer::before{content:"";position:absolute;left:.25rem;top:.36em;width:.8rem;height:.8rem;border:.2rem solid var(--emerald);transform:rotate(45deg)} .ask{display:grid;gap:.9rem;width:100%} .ask .caption{margin-top:-.3rem}
-:root:not(.js) .asks button:not([aria-pressed="true"]){display:none} :root:not(.js) .asks button{border:0;background:none;color:var(--ivory);padding:0;cursor:default;white-space:normal;text-align:left}
+:root:not(.js) .asks,.js .asked-plain{display:none} .asked-plain{color:var(--ivory);font-weight:600;font-size:var(--t-small)}
 @media(max-width:56rem) and (orientation:portrait){.act .wrap{grid-template-columns:minmax(0,1fr)} .act .still{grid-row:1} .first .still{justify-self:center;width:min(100%,24rem)}}
 
 /* The moving version. One canvas stands still while the page passes. `--hold` is how far a text stands beside its picture. */

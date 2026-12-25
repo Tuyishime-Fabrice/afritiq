@@ -1,6 +1,8 @@
 ---
 import { site, isPlaceholder } from "@/lib/site"; import { speak, to as address } from "@/copy"; import { languages, main } from "@/copy/languages.mjs"; import Reader from "./Reader.astro"; import Hidden from "./form/Hidden.astro";
 const { lang, t, to } = speak(Astro), f = t.common.foot, social = Object.entries(site.social).filter(([, u]) => u), path = Astro.url.pathname, plain = lang === main ? path : path.replace(`/${lang}`, "") || "/";
+/** The name of a language in that language, with a capital: Français. */
+const own = (l: string) => { const name = new Intl.DisplayNames([l], { type: "language" }).of(l) ?? l; return name[0].toLocaleUpperCase(l) + name.slice(1); };
 ---
 <footer class="foot" data-ground="forest"><div class="wrap">
   <div class="foot-main">
@@ -9,12 +11,12 @@ const { lang, t, to } = speak(Astro), f = t.common.foot, social = Object.entries
     {[f.what, f.company].map((c) => <nav aria-label={c.h}><h2>{c.h}</h2><ul>{c.links.map(([h, name]) => <li><a href={to(h)}>{name}</a></li>)}</ul></nav>)}
     <form class="news" action="/api/inquiry/" method="post" data-inquiry novalidate>
       <h2>{f.news.h}</h2><p class="small muted">{f.news.p}</p><Hidden type="newsletter" />
-      <div class="field"><label for="news-email">{f.news.email}</label><div class="join"><input id="news-email" name="email" type="email" autocomplete="email" required /><button class="btn sm">{f.news.send}</button></div></div>
+      <div class="field"><label for="news-email">{f.news.email}</label><div class="join"><input id="news-email" name="email" type="email" autocomplete="email" required data-msg={t.forms.person.emailSay} /><button class="btn sm">{f.news.send}</button></div></div>
       <label class="choice caption"><input type="checkbox" name="consent" value="yes" required data-msg={f.news.tick} /><span>{f.news.consent} <a href={to("/privacy/")}>{f.legal[0][1]}</a></span></label>
       <div class="form-status" role="status"></div>
     </form>
   </div>
   <div class="foot-end caption muted"><p>© {new Date().getFullYear()} {site.name}. {isPlaceholder(site.contact.registration) ? site.contact.registration : `${f.registration} ${site.contact.registration}`}</p>
-    <p>{languages.length > 1 && languages.map((l: string) => <a href={address(l, plain)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{new Intl.DisplayNames([l], { type: "language" }).of(l)}</a>)}{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}{f.legal.map(([h, name]) => <a href={to(h)}>{name}</a>)}<button type="button" data-moves hidden>{f.moves}</button></p></div>
+    <p>{languages.length > 1 && languages.map((l: string) => <a href={address(l, plain)} hreflang={l} lang={l} aria-current={l === lang ? "true" : undefined}>{own(l)}</a>)}{social.map(([n, u]) => <a href={u} rel="me">{n}</a>)}{f.legal.map(([h, name]) => <a href={to(h)}>{name}</a>)}<button type="button" data-moves hidden>{f.moves}</button></p></div>
 </div>
   <Reader /></footer>

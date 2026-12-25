@@ -33,6 +33,8 @@ ${asText(pages)}
 
 /** The most that one question can cost: every character of the text as a new entry in the provider's memory, and the longest answer. */
 const most = (s: Settings, chars: number) => ((chars / 2.5) * WRITE * s.price.in + ROOM * s.price.out) / 1e6;
+/** Is there money left today for one more question? */
+export const open = (s: Settings, pages: readonly Page[], spent: number) => spent + most(s, rules(pages).length + LONGEST) <= s.limit;
 export const client = (s: Settings) => new Anthropic({ apiKey: s.key, maxRetries: 1, timeout: 30_000 });
 
 export async function ask(question: string, before: readonly Turn[], s: Settings, pages: readonly Page[], book: Ledger, api: Pick<Anthropic, "messages"> = client(s)): Promise<Reply> {

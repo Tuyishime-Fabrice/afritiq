@@ -5,7 +5,7 @@ import { moves, onMoves, stage } from "./stage";
 const root = document.querySelector<HTMLElement>("[data-list]");
 if (root) {
   const form = root.querySelector<HTMLFormElement>(".filters")!, rows = [...root.querySelectorAll<HTMLElement>(".programmes>li")], count = root.querySelector<HTMLElement>("[data-count]")!, none = root.querySelector<HTMLElement>("[data-none]")!, find = form.elements.namedItem("find") as HTMLInputElement, dated = form.elements.namedItem("dated") as HTMLInputElement | null, W = JSON.parse(root.dataset.words!) as { one: string; many: string };
-  const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\b(\p{L})&(\p{L})\b/gu, "$1$2").replace(/[^\p{L}\p{N}]+/gu, " "), text = rows.map((r) => ` ${plain(r.dataset.find!)}`), lit = rows.map(() => 1), field = () => (form.elements.namedItem("field") as RadioNodeList).value; let near = -1; const big = rows.map(() => 0);
+  const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\b(\p{L})\s*&\s*(\p{L})\b/gu, "$1and$2").replace(/[^\p{L}\p{N}]+/gu, " "), text = rows.map((r) => ` ${plain(r.dataset.find!)}`), lit = rows.map(() => 1), field = () => (form.elements.namedItem("field") as RadioNodeList).value; let near = -1; const big = rows.map(() => 0);
   const s = stage(root.querySelector("canvas")!, (S, dt) => {
     const x = S.w / 2, y = S.h / 2, r = Math.min(x, y) / 1.13, live = moves(); let busy = false; const go = (a: number[], k: number, to: number) => { if (a[k] === to) return; a[k] = live ? (to > a[k] ? Math.min(to, a[k] + dt / 0.22) : Math.max(to, a[k] - dt / 0.22)) : to; busy = true; };
     rows.forEach((e, k) => { go(lit, k, e.hidden ? 0 : 1); go(big, k, near === k ? 1 : 0); });

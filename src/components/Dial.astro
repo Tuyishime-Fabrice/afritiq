@@ -4,14 +4,14 @@
     larger, with the title of the page. */
 import "@/styles/dial.css"; import Still from "./Still.astro"; import World from "./World.astro"; import { turned, world } from "@/motion/stills"; import { speak } from "@/copy"; import { trainings } from "@/lib/content"; import { W } from "@/copy/live";
 interface Props { heading: string; id?: string; lead?: string }
-const { heading, id = "trainings", lead } = Astro.props, Title = lead ? "h1" : "h2", { lang, t: copy, to } = speak(Astro), c = copy.training, d = c.dial, all = await trainings(lang);
+const { heading, id = "trainings", lead } = Astro.props, Title = lead ? "h1" : "h2", Name = lead ? "h2" : "h3", { lang, t: copy, to } = speak(Astro), c = copy.training, d = c.dial, all = await trainings(lang);
 ---
 <section class:list={["dial", { top: lead }]} data-dial data-top={lead ? "" : undefined} data-mark={lead ? undefined : 4} data-ground={lead ? "forest" : "ivory"} id={id} aria-labelledby={`${id}-h`}>
   <header class="dial-head"><Title id={`${id}-h`}>{heading}</Title>{lead && <p>{lead}</p>}<p class="small muted how"><span class="wide">{d.drag}</span><span class="slim">{d.slide}</span></p></header>
   {lead && <svg class="still rim-still" viewBox="0 0 1000 210" preserveAspectRatio="xMidYMin slice" aria-hidden="true" set:html={turned(0)} />}
   <div class="wheel"><canvas aria-hidden="true"></canvas><div class="grip"></div><div class="names" role="radiogroup" aria-label={d.all}>{all.map((t, k) => <button type="button" role="radio" data-k={k} aria-checked={k ? "false" : "true"} tabindex={k ? -1 : 0}>{t.data.name}</button>)}</div></div>
   <World />
-  <ol class="twelve">{all.map((t, k) => <li class:list={{ on: !k }}><Still art={world(k)} /><p class="sr-only">{d.picture}: {t.data.sceneText}</p><h3><a href={to(`/training/${t.slug}/`)}>{t.data.name}</a></h3><p class="for">{c.for(t.data.audience)}</p><p class="sum small">{t.data.summary}</p></li>)}</ol>
+  <ol class="twelve">{all.map((t, k) => <li class:list={{ on: !k }}><Still art={world(k)} /><p class="sr-only">{d.picture}: {t.data.sceneText}</p><Name class="name"><a href={to(`/training/${t.slug}/`)}>{t.data.name}</a></Name><p class="for">{c.for(t.data.audience)}</p><p class="sum small">{t.data.summary}</p></li>)}</ol>
   <div class="turn"><button type="button" class="btn line sm" data-back>{d.back}</button><div class="choose"><label class="sr-only" for={`${id}-c`}>{d.choose}</label><select id={`${id}-c`}>{all.map((t, k) => <option value={k}>{t.data.name}</option>)}</select></div><button type="button" class="btn line sm" data-next>{d.next}</button><span class="nr small muted">{W.ofTwelve(1)}</span><button type="button" class="quiet small" data-sound>{W.soundOn}</button></div>
   <p class="sr-only" role="status" data-said></p>
 </section>

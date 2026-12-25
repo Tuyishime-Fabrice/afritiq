@@ -3,7 +3,6 @@ name: Recruitment Intelligence Engine
 division: labs
 status: development
 order: 1
-icon: recruitment
 visual: recruitment
 tagline: Works inside the recruitment platform you already use, and shows its reasons.
 summary: An AI engine that supports existing recruitment platforms with candidate screening, matching and talent discovery. It is being designed so that recruiters can see, question and overrule every suggestion.

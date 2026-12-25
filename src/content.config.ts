@@ -16,7 +16,7 @@ const pair = z.object({ name: z.string(), detail: z.string() });
 const products = defineCollection({
   loader: from("products"),
   schema: z.object({
-    name: z.string(), division: z.string().default("labs"), status: z.enum(STATUS), order: z.number().default(99), icon: z.string().default("ai-apps"),
+    name: z.string(), division: z.string().default("labs"), status: z.enum(STATUS), order: z.number().default(99),
     visual: z.string().optional(), tagline: z.string(), summary: z.string(), problem: z.string(), capabilities: z.array(pair), customers: z.array(z.string()), benefits: z.array(pair), stage: z.string(),
   }),
 });
