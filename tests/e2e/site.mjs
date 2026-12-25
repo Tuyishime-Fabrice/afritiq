@@ -35,9 +35,9 @@ export async function tab(options = {}) {
   g.on("pageerror", (e) => troubles.push(`${new URL(g.url()).pathname}: ${e.message}`)); g.on("console", (m) => { if (m.type() === "error" && !/status of (404|422|429|403|502|503)/.test(m.text())) troubles.push(`${new URL(g.url()).pathname}: ${m.text().slice(0, 200)}`); });
   return g;
 }
-/** One check. `run` throws when something is wrong. `quiet`: errors in the page are expected, because the check causes them. */
+/** One check. ONLY="the lens" runs just the checks with these words in their name. `run` throws when something is wrong. `quiet`: errors in the page are expected, because the check causes them. */
 export async function step(name, run, { quiet = false } = {}) {
-  if (!split && turn++ % shares !== share - 1) return;
+  if ((!split && turn++ % shares !== share - 1) || (process.env.ONLY && !name.includes(process.env.ONLY))) return;
   troubles = []; const from = Date.now();
   try { await run(); if (!quiet) assert.deepEqual([...new Set(troubles)], [], "errors in the page"); console.log(`ok   ${name} (${((Date.now() - from) / 1000).toFixed(1)} s)`); }
   catch (e) { failed++; console.log(`FAIL ${name}\n     ${String(e.stack?.match(/tests\/e2e\/(?!site)[^)\n]+/)?.[0] ?? "")}\n     ${String(e.message).split("\n").slice(0, 60).join("\n     ")}`); }

@@ -3,7 +3,7 @@ import { assert, BASE, CALM, each, empty, finish, kinds, pages, paint, PLAIN, se
 await serve();
 const live = (g) => g.evaluate(() => document.documentElement.classList.contains("live"));
 /** Texts that explain a control. They are left out together with it. */
-const HINTS = [".how", ".hint", ".web-intro", ".web-tools", ".finder-lead", ".mess-do", ".asked-own", ".form-ring", ".form-order", ".progress", ".left", ".dial.top .twelve", ".ask-ring", ".quiz", ".prog-count", ".board-do"];
+const HINTS = [".how", ".hint", ".web-intro", ".web-tools", ".finder-lead", ".mess-do", ".asked-own", ".form-ring", ".form-order", ".progress", ".left", ".dial.grand .twelve", ".ask-ring", ".quiz", ".prog-count", ".board-do"];
 
 await step("less motion: still pictures with the same story, the dial turns at once, and the visitor can switch", async () => {
   const g = await tab(CALM); await g.goto(BASE + "/"); assert.equal(await live(g), false); assert.equal(await g.locator(".act .still:visible").count(), 5); assert.equal(await g.locator(".sky").isVisible(), false);

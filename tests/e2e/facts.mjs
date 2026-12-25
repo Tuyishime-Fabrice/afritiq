@@ -1,14 +1,23 @@
 /** Facts about the whole site: links, titles, search engines, labels, weight. */
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { assert, BASE, each, finish, pages, serve, step, tab } from "./site.mjs";
-await serve();
+import { assert, BASE, CALM, each, finish, pages, PHONE, serve, step, tab } from "./site.mjs";
+await serve(); const links = new Set();
 
 await step("every internal link and anchor leads somewhere", async () => {
-  const bad = [], ids = {}, links = new Set();
+  const bad = [], ids = {};
   await each(pages, async (p) => { const g = await tab(); await g.goto(BASE + p); ids[p] = new Set(await g.$$eval("[id]", (e) => e.map((x) => x.id))); for (const h of await g.$$eval("a[href]", (e) => e.map((x) => x.href))) if (h.startsWith(BASE)) links.add(h.slice(BASE.length)); await g.context().close(); });
   for (const l of links) { if (l.startsWith("/no-such-page/")) continue; const [u, hash] = l.split("#"), clean = u.split("?")[0], r = await fetch(BASE + clean); if (!r.ok) bad.push(`${l} -> ${r.status}`); else if (hash && ids[clean] && !ids[clean].has(hash)) bad.push(`${l} -> no #${hash}`); }
   assert.deepEqual(bad, []); console.log(`     ${links.size} different links`);
+});
+await step("a link into a page stops with its first words well clear of the navigation", async () => {
+  const bad = [], one = new Map(); for (const l of links) { const [u, id] = l.split("#"); if (id && !["main", "top"].includes(id)) one.set(/^\/training\/./.test(u) ? `training#${id}` : `${u.split("?")[0]}#${id}`, l); }
+  for (const size of [{}, PHONE]) { const c = await tab({ ...size, ...CALM }).then((g) => g.context()); await each([...one.values()], async (l) => {
+    const g = await c.newPage(); await g.goto(BASE + l); await g.waitForTimeout(250); const air = await g.evaluate((id) => {
+      const w = document.createTreeWalker(document.getElementById(decodeURIComponent(id)), NodeFilter.SHOW_TEXT, (n) => (n.data.trim() && n.parentElement.checkVisibility({ visibilityProperty: true }) && n.parentElement.getBoundingClientRect().height > 4 ? 1 : 2)), n = w.nextNode(); if (!n) return null;
+      const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getBoundingClientRect().top - document.querySelector(".top").getBoundingClientRect().bottom); }, l.split("#")[1]);
+    if (air !== null && (air < 16 || air > 400)) bad.push(`${l} on a ${size === PHONE ? "phone" : "computer"}: ${air} pixels`); await g.close(); }, 4); await c.close(); }
+  assert.deepEqual(bad, []); assert.ok(one.size > 25, `only ${one.size} places found`);
 });
 await step("each page has its own title and description, one h1, and data for search engines without open points in [brackets]", async () => {
   const seen = new Map(), bad = [];

@@ -1,9 +1,9 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>AFRITIQ website preview</title>
-<meta name="claude:search" content="Running preview of the AFRITIQ Technologies website at computer and phone size, side by side. Scroll through Home and watch 24 bars from the logo turn into a neural network, a website with an AI chatbot, a rising chart, twelve steps and a dial of twelve AI trainings. Dark forest green with emerald bars on ivory. Company website, technology firm site, interactive prototype.">
+<meta name="claude:search" content="Running preview of the complete AFRITIQ Technologies website at computer and phone size, side by side. Choose any page, or jump straight to one of twelve animations made from the 24 bars of the logo: a dial of trainings, a lens over papers, a departure board, a website that builds itself, a tangle that combs itself into a chart. Dark forest green with emerald bars on ivory. Company website, technology firm site, interactive prototype.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="site/favicon.svg" type="image/svg+xml">
 <style>
@@ -17,65 +17,89 @@ h1,h2{font-family:Montserrat,Arial,sans-serif;font-weight:500;color:var(--forest
 h1{font-size:clamp(1.7rem,1.3rem + 1.4vw,2.4rem)} h2{font-size:1.35rem}
 p{margin:0;max-width:68ch}
 .top{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;align-items:end;margin-bottom:20px} .title{display:grid;gap:8px}
-.keys{display:flex;flex-wrap:wrap;gap:8px}
-button,.pill{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1.5px solid #7C8A7A;border-radius:99px;background:none;color:var(--forest);font:600 15px/1.2 Onest,Arial,sans-serif;text-decoration:none;cursor:pointer}
-@media(hover:hover){button:hover,.pill:hover{border-color:var(--forest)}}
+.keys{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.pill,select{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1.5px solid #7C8A7A;border-radius:99px;background:none;color:var(--forest);font:600 15px/1.2 Onest,Arial,sans-serif;text-decoration:none;cursor:pointer} .pick{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:var(--forest)} select{max-width:17rem;font-size:16px;text-overflow:ellipsis}
+@media(hover:hover){button:hover,.pill:hover,select:hover{border-color:var(--forest)}}
 button[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:var(--ivory)}
 .pill.main{background:var(--fern);border-color:var(--fern);color:#fff}
-:is(a,button):focus-visible{outline:3px solid var(--fern);outline-offset:3px}
+:is(a,button,select,iframe):focus-visible{outline:3px solid var(--fern);outline-offset:3px}
 .stage{display:flex;gap:28px;align-items:flex-start;justify-content:center}
 figure{margin:0;flex:none} figure[hidden]{display:none}
 .screen{position:relative;overflow:hidden;border:1px solid var(--stone);background:var(--forest)}
 iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--forest)}
 figcaption{margin-top:8px;font-size:14px;color:var(--lichen)}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;margin-top:36px;padding-top:26px;border-top:1px solid var(--stone)} .notes ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px} .notes li{padding-left:26px;position:relative} .notes li::before{content:"";position:absolute;left:0;top:.68em;width:14px;height:3px;background:var(--fern)}
+.notes{margin-top:36px;padding-top:26px;border-top:1px solid var(--stone)} .notes+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 48px} .notes :is(ol,ul){margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px 40px} .notes ol{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px 40px}
+.notes li{padding-left:34px;position:relative} .notes li::before{position:absolute;left:0;top:0;color:var(--lichen);font-variant-numeric:tabular-nums} .notes ol{counter-reset:n} .notes ol li::before{counter-increment:n;content:counter(n)} .notes ul li::before{content:"";top:.68em;width:14px;height:3px;background:var(--fern)} .notes li a{color:var(--forest);font-weight:600;text-decoration-color:var(--fern);text-underline-offset:.2em} .notes ol span{display:block} .notes li,.notes span{text-wrap:pretty}
 .small{display:none}
-@media(max-width:699px){.stage,.keys,.big{display:none} .small{display:flex} .top{margin-bottom:0}}
+@media(max-width:699px){.stage,.keys,.big{display:none} .small{display:flex} .top{margin-bottom:0} .notes li a{display:inline-block;padding-block:2px}}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
-    <div class="title"><h1>AFRITIQ website, first part</h1><p>New: everything from the top of Home to the training dial. <span class="big">Scroll inside the screens.</span></p></div>
-    <div class="keys"><span id="which" class="keys" role="group" aria-label="Size of the preview"><button type="button" id="desk" aria-pressed="true">Computer</button><button type="button" id="phone" aria-pressed="false">Phone</button></span><button type="button" id="again">Play the opening again</button><a class="pill" href="site/index.html">Fill the window</a></div>
+    <div class="title"><h1>AFRITIQ website</h1><p>The whole website, running. <span class="big">Scroll and press inside the two screens, or choose a page.</span></p></div>
+    <div class="keys"><label class="pick">Page <select id="page"></select></label><span id="which" class="keys" role="group" aria-label="Size of the preview"><button type="button" id="desk" aria-pressed="true">Computer</button><button type="button" id="phone" aria-pressed="false">Phone</button></span><a class="pill" id="fill" href="site/index.html">Fill the window</a></div>
     <a class="pill main small" href="site/index.html">Open the website</a>
   </div>
   <div class="stage" id="stage">
     <figure data-w="1280" data-h="800"><div class="screen"><iframe title="The website at computer size" src="site/index.html"></iframe></div><figcaption>Computer, 1280 × 800</figcaption></figure>
     <figure data-w="390" data-h="780"><div class="screen"><iframe title="The website at phone size" src="site/index.html"></iframe></div><figcaption>Phone, 390 × 780</figcaption></figure>
   </div>
+  <section class="notes"><h2>The twelve animations</h2><ol id="twelve">
+    <li><a href="site/index.html">The ignition</a><span>Plays when Home opens.</span></li>
+    <li><a href="site/index.html">The compass</a><span>Move around the emblem, or press beside it.</span></li>
+    <li><a href="site/index.html#ai-solutions">The transformation</a><span>Scroll down, stop anywhere, scroll back up.</span></li>
+    <li><a href="site/training/index.html">The training dial</a><span>Drag it, flick it, or use the arrow keys.</span></li>
+    <li><a href="site/training/iot-and-robotics/index.html">Twelve small worlds</a><span>One for each training. Here you steer the robot arm.</span></li>
+    <li><a href="site/ai-websites/index.html">The website that builds itself</a><span>Type the name of your business.</span></li>
+    <li><a href="site/ai-solutions/index.html#lens">The lens</a><span>Drag it over the papers.</span></li>
+    <li><a href="site/training/index.html#calendar">The departure board</a><span>It turns when you reach it, and when you ask.</span></li>
+    <li><a href="site/about/index.html">The iris</a><span>Press any name in the navigation.</span></li>
+    <li><a href="site/ai-solutions/index.html">The field</a><span>Move the pointer, or touch it.</span></li>
+    <li><a href="site/consultancy/index.html" data-to="[data-last]">The last ray</a><span>At the end of every main page. Press Start a conversation.</span></li>
+    <li><a href="site/insights/write-down-the-decision/index.html" data-to="article p:nth-of-type(6)">The reading emblem</a><span>In the corner. It gains a ray as you read, and takes you back up.</span></li>
+  </ol></section>
   <div class="notes">
-    <section><h2>What to try</h2><ul>
-      <li>Scroll down, stop anywhere, then scroll back up.</li>
-      <li>At the top: move the pointer around the emblem and press beside it.</li>
-      <li>Ask the network one of its three questions.</li>
-      <li>Turn the dial: drag it, flick it, press a name or use the arrow keys.</li>
-      <li>Make the task late in training 2, turn the needle in 7, steer the robot arm in 10.</li>
-      <li>Rest for a minute at the top. The emblem shows your time.</li></ul></section>
-    <section><h2>What is new</h2><ul>
-      <li>Home from the opening to the dial, with the twelve small worlds.</li>
-      <li>The header, the small emblem in the corner, and the icon in the browser tab that fills up.</li>
-      <li>A page for each of the twelve trainings, still in a plain layout.</li></ul></section>
-    <section><h2>What comes after your reaction</h2><ul>
-      <li>The sections of Home below the dial, and all other pages. They show the present design until then.</li>
-      <li>The lens, the website that builds itself, the departure board, the iris, the field and the last ray.</li>
-      <li>Forms work here, but send nothing.</li></ul></section>
+    <section><h2>Worth finding</h2><ul>
+      <li>Rest for a minute at the top of <a href="site/index.html">Home</a>. The emblem becomes a clock with your time.</li>
+      <li>Open <a href="site/404.html">a page that does not exist</a>. The robot arm looks for it.</li>
+      <li>Finish a field in <a href="site/contact/index.html">the contact form</a>. Two rays light.</li>
+      <li>Put <a href="site/consultancy/index.html">twenty-four ideas</a> in order by hand.</li>
+      <li>Choose what counts for a job, and watch <a href="site/products/recruitment-intelligence-engine/index.html#concept">212 applications</a> turn.</li></ul></section>
+    <section><h2>Not connected in this preview</h2><ul>
+      <li>Forms send nothing.</li>
+      <li>Ask AFRITIQ needs a key from an AI provider. Until then <a href="site/ai-websites/index.html#ask">the training finder</a> stands in its place.</li>
+      <li>Text in [square brackets] waits for your details.</li></ul></section>
   </div>
 </main>
 <script>
 {
   // The two screens are the real website in frames of a fixed size, made smaller together so that both fit the window.
-  const stage = document.getElementById("stage"), figures = [...stage.querySelectorAll("figure")], which = document.getElementById("which"), keys = [document.getElementById("desk"), document.getElementById("phone")], GAP = 28; let one = 0;
+  const $ = (id) => document.getElementById(id), stage = $("stage"), figures = [...stage.querySelectorAll("figure")], frames = figures.map((f) => f.querySelector("iframe")), which = $("which"), keys = [$("desk"), $("phone")], page = $("page"), fill = $("fill"), GAP = 28; let one = 0;
+  const PAGES = [["index.html", "Home"], ["ai-solutions/index.html", "AI solutions"], ["ai-websites/index.html", "AI-powered websites"], ["consultancy/index.html", "Consultancy"], ["training/index.html", "Workshops and training"], ["training/ai-for-meal/index.html", "One training: AI for MEAL"], ["products/index.html", "Products"], ["products/recruitment-intelligence-engine/index.html", "Recruitment Intelligence Engine"], ["industries/index.html", "Industries"], ["insights/index.html", "Insights"], ["insights/african-languages-test-your-data/index.html", "One article"], ["about/index.html", "About"], ["contact/index.html", "Contact"], ["privacy/index.html", "Privacy"], ["404.html", "Page not found"]];
   const lay = () => {
     const room = stage.clientWidth, tall = Math.max(420, innerHeight - 40), both = room >= 1080; which.hidden = both; which.style.display = both ? "none" : "";
     figures.forEach((f, i) => {
       const w = +f.dataset.w, h = +f.dataset.h; f.hidden = !both && i !== one; if (f.hidden) return;
-      const k = both ? Math.min(1, (room - GAP) / (1280 + 390), tall / 800) : Math.min(1, room / w, tall / h), screen = f.querySelector(".screen"), frame = f.querySelector("iframe");
+      const k = both ? Math.min(1, (room - GAP) / (1280 + 390), tall / 800) : Math.min(1, room / w, tall / h), screen = f.querySelector(".screen"), frame = frames[i];
       screen.style.width = `${Math.round(w * k)}px`; screen.style.height = `${Math.round(h * k)}px`; frame.style.width = `${w}px`; frame.style.height = `${h}px`; frame.style.transform = `scale(${k})`;
     });
   };
   keys.forEach((b, i) => { b.onclick = () => { one = i; keys.forEach((o, j) => o.setAttribute("aria-pressed", String(j === i))); lay(); }; });
-  document.getElementById("again").onclick = () => figures.forEach((f) => { const frame = f.querySelector("iframe"); frame.src = "site/index.html?" + Date.now(); });
+  // Choose a page, or one of the animations: both screens go there. They are moved by hand, because an address with an anchor would move this page too.
+  let part = "";
+  const go = (link, to = "") => { const [address, hash] = link.split("#"); part = to || (hash ? "#" + hash : ""); for (const f of frames) { try { f.contentWindow.location.replace(new URL(address, location.href).href); } catch { f.src = address; } } };
+  const at = (f) => { try { return decodeURIComponent(f.contentWindow.location.pathname).split("/site/")[1] ?? ""; } catch { return ""; } };
+  for (const [file, name] of PAGES) page.add(new Option(name, file)); const other = new Option("Another page", ""); other.hidden = true; page.add(other);
+  page.onchange = () => { if (page.value) go("site/" + page.value); };
+  frames.forEach((f, i) => f.addEventListener("load", () => {
+    if (part) try { const w = f.contentWindow, e = w.document.querySelector(part); if (e) w.scrollTo({ top: e.getBoundingClientRect().top + w.scrollY - 72, behavior: "instant" }); } catch { /* the page opens at its top */ }
+    if (figures[i].hidden || (i && !figures[0].hidden)) return; const file = at(f); page.value = PAGES.some((p) => p[0] === file) ? file : ""; if (file) fill.href = "site/" + file;
+  }));
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.(".notes a"); if (!a || !stage.clientWidth || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); go(a.getAttribute("href"), a.dataset.to); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); frames.find((_, i) => !figures[i].hidden)?.focus({ preventScroll: true });
+  });
   const watcher = new ResizeObserver(lay); watcher.observe(stage); addEventListener("resize", lay); lay();
 }
 </script>

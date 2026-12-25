@@ -113,13 +113,13 @@ npm test                                    # rules for forms, assistant and fin
 npm run build && npm run test:e2e           # in a real browser, about two minutes
 ```
 
-The browser tests run in parts side by side. To run one part: `PART=forms npm run test:e2e`.
+The browser tests run in parts side by side. To run one part: `PART=forms npm run test:e2e`. To run only the checks with certain words in their name: `ONLY="the lens" npm run test:e2e`.
 
 | Part | What it checks |
 |---|---|
 | `home`, `inner` | Every animation, with pointer, finger and keys, at computer and phone size |
 | `still` | The same story with less motion, without scripts, and when the scripts do not arrive |
-| `moving` | Every kind of page read from top to bottom: nothing jumps |
+| `moving` | Every kind of page read from top to bottom: nothing jumps, the navigation stays in front, and the iris runs from and to every kind of page |
 | `pages` | Every page: accessibility (axe, WCAG 2.2 AA) and layout from 1280 down to 320 pixels |
 | `forms` | All forms with and without scripts, errors, failed delivery, spam checks, use behind an HTTPS proxy |
 | `ask` | Ask AFRITIQ against a stand-in for the AI provider: answers, limits, failures, and that the key never leaves the server |
@@ -129,7 +129,7 @@ They use Playwright's browser: `npx playwright install chromium`, or set `BROWSE
 
 ## Deploy
 
-**With the Academy, on one server (recommended):** `09_TECHNICAL_DOCUMENTATION/deployment/`.
+**With the Academy, on one server (recommended):** see `09_TECHNICAL_DOCUMENTATION/deployment/` in the company's own documents. That folder is not part of this repository.
 
 **On its own:** `docker build --build-arg SITE_URL=https://afritiq.com -t afritiq-website .` and run it behind a proxy that provides HTTPS, compresses the files and passes `Host`, `X-Forwarded-Proto` and `X-Forwarded-For`. Without those headers the site opens but the forms are refused. Mount a volume at `/app/.data`, so that the daily limit of Ask AFRITIQ survives a new container.
 
@@ -140,6 +140,6 @@ They use Playwright's browser: `npx playwright install chromium`, or set `BROWSE
 - The limits for forms (20 messages in 10 minutes) and for Ask AFRITIQ (15 questions in 10 minutes per visitor) are kept in memory. That is enough for one server.
 - `public/admin/` contains Sveltia CMS 5.21.1. To update it, replace the files with those from the `dist` folder of the npm package `@sveltia/cms`, without the `.map` files.
 - The addresses of the earlier website (`/solutions/`, `/advisory/`, `/academy/` and its eight programmes) lead on to the new pages. The list is in `astro.config.mjs`.
-- `preview/` is a static copy for sharing a look at the design, at computer and phone size side by side. It is made by `npm run build && node tools/make-preview.mjs` and is not needed on the server.
+- `preview/` is a static copy for sharing a look at the design, at computer and phone size side by side. It opens any page, and leads to each of the twelve animations. It is made by `npm run build && node tools/make-preview.mjs` and is not needed on the server.
 
 Not tested yet, because they need your accounts or devices: delivery through a live Resend or Brevo account (tested against a stand-in), answers from a live AI provider (tested against a stand-in), saving from `/admin/` to GitHub (the editor opens and reads its configuration), visitor statistics, the Docker image as a whole (its steps were run one by one), and real phones, Safari and Firefox.

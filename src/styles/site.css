@@ -6,6 +6,8 @@ body{overflow-x:clip} .locked{overflow:hidden}
 .head-row{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s6);align-items:baseline;justify-content:space-between;margin-bottom:var(--s7)}
 /* header: always in reach. The heavy bar lies under the page you are on. */
 :root{--head:4.5rem} @media(max-width:56rem){:root{--head:4rem}} html{scroll-padding-block:var(--head) 4.75rem}
+/* A link into a page stops with some air under the navigation. Sections with their own space need nothing more. */
+:is(h2,.flush-top)[id]{scroll-margin-top:clamp(1.5rem,3vw,2.5rem)}
 .top{position:sticky;top:0;z-index:20} .top .wrap{display:flex;align-items:center;gap:clamp(.75rem,1.6vw,1.6rem);height:var(--head)} .top .brand{margin-right:auto;flex:none} .top .brand img{width:11.2rem;height:auto}
 .top .bar{position:relative;display:flex;gap:clamp(1rem,1.7vw,1.7rem)} .top .bar a{position:relative;display:flex;align-items:center;height:var(--head);color:var(--ivory);text-decoration:none;font-weight:500;font-size:.95rem;white-space:nowrap} .top .bar a::after{content:"";position:absolute;inset:auto 0 0;height:.3rem;background:var(--fern);transform:scaleX(0);transform-origin:0 0;transition:transform .16s var(--ease)} .top .bar a:hover::after{transform:none} .top .bar a[aria-current]::after{transform:none;background:var(--emerald)}
 .top .bar i{position:absolute;left:0;bottom:0;width:1px;height:.3rem;background:var(--emerald);transform-origin:0 0;transform:translateX(var(--x,0)) scaleX(var(--w,0));opacity:0;transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s;pointer-events:none} .top .bar i.on{opacity:1}

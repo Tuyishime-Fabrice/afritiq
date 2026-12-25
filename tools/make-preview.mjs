@@ -12,11 +12,13 @@ for (const f of walk(site)) {
   const up = "../".repeat(path.relative(site, f).split(path.sep).length - 1) || "./";
   const rel = (u) => { const [, p, rest] = /^([^?#]*)(.*)$/.exec(u), to = p.slice(1), file = to === "" || to.endsWith("/") ? to + "index.html" : to; if (!u.startsWith("/api/") && !existsSync(path.join(site, file))) missing.add(u); return up + file + rest.replace(/\?[^#]*/, ""); };
   if (f.endsWith(".html")) writeFileSync(f, readFileSync(f, "utf8").replace(/<meta http-equiv="content-security-policy"[^>]*>/i, "").replace(/<link rel="(?:canonical|manifest|alternate)"[^>]*>/g, "").replace(/<meta property="og:image[^>]*>/g, "")
-    .replace(/ href="https:\/\/academy\.afritiq\.com[^"]*"/g, ' role="link" aria-disabled="true" title="The Academy platform is a separate application and is not hosted yet"').replace(/\b(href|src|srcset|action)="(\/[^"]*)"/g, (_, a, u) => `${a}="${rel(u)}"`).replace("</head>", () => note + "</head>"));
+    .replace(/ href="https:\/\/academy\.afritiq\.com[^"]*"/g, ' role="link" aria-disabled="true" title="The Academy platform is a separate application and is not hosted yet"').replace(/ srcset="[^"]*,[^"]*"/g, "").replace(/\b(href|src|srcset|action)="(\/[^"]*)"/g, (_, a, u) => `${a}="${rel(u)}"`).replace("</head>", () => note + "</head>"));
   else if (f.endsWith(".css")) writeFileSync(f, readFileSync(f, "utf8").replace(/url\((["']?)(\/[^)"']+)\1\)/g, (_, _q, u) => `url(${up}${u.slice(1)})`));
 }
-// Files that no page of the preview uses, such as other versions of the logo.
+// One size of each picture is enough here. Files that no page of the preview uses, such as other versions of the logo, stay out.
 const text = walk(out).filter((f) => /\.(html|css|js)$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
-for (const f of walk(site)) if (/[\\/]brand[\\/]/.test(f) && !text.includes(path.basename(f))) rmSync(f);
+for (const f of walk(site)) if (/[\\/]brand[\\/]|\.(webp|jpg|png)$/.test(f) && !text.includes(path.basename(f))) rmSync(f);
+// Every page and every anchor that the preview itself names.
+const own = readFileSync(path.join(out, "index.html"), "utf8"); for (const [, file, hash] of own.matchAll(/["/](?:site\/)?((?:[a-z0-9-]+\/)*[a-z0-9]+\.html)(?:#([\w-]+))?"/g)) { const f = path.join(site, file); if (!existsSync(f)) missing.add(file); else if (hash && !readFileSync(f, "utf8").includes(`id="${hash}"`)) missing.add(`${file}#${hash}`); }
 if (missing.size) { console.error("Links that lead nowhere:", [...missing].join(", ")); process.exit(1); }
 console.log(walk(out).length, "files in", out);

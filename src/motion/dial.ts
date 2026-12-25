@@ -11,8 +11,8 @@ import { taking } from "./taking";
 const near = (d: number) => d - 360 * Math.round(d / 360);
 export function dial(root: HTMLElement) {
   const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!, box = $(".wheel"), grip = $(".grip"), names = [...box.querySelectorAll<HTMLButtonElement>("[data-k]")], items = [...root.querySelectorAll<HTMLElement>(".twelve>li")], choose = $<HTMLSelectElement>("select"), count = $(".nr"), said = $("[data-said]"), narrow = matchMedia("(max-width:56rem)");
-  const show = taking(root); let turn = -OFF, vel = 0, goal = 0, active = -1, landed = true, geo = { x: 0, y: 0, r: 1, base: 0 }, tell = 0, held: { id: number; a: number; turn: number; x: number; y: number; moved: boolean; last: number; time: number; v: number } | null = null, top = "top" in root.dataset, spin = top && moves() ? 1 : 0, going = false;
-  const spot = () => -(turn + OFF) / STEP, LIT = top ? C.emerald : C.fern, REST = top ? C.moss : C.stone;
+  const show = taking(root); let turn = -OFF, vel = 0, goal = 0, active = -1, landed = true, geo = { x: 0, y: 0, r: 1, base: 0 }, tell = 0, held: { id: number; a: number; turn: number; x: number; y: number; moved: boolean; last: number; time: number; v: number } | null = null, grand = "grand" in root.dataset, spin = grand && moves() ? 1 : 0, going = false;
+  const spot = () => -(turn + OFF) / STEP, LIT = grand ? C.emerald : C.fern, REST = grand ? C.moss : C.stone;
   /** At the head of the page Training the wheel comes in with a turn, like a dial that somebody has just let go. */
   const extra = () => (spin ? 128 * (1 - back(1 - spin, 1.1)) : 0);
 
@@ -28,7 +28,7 @@ export function dial(root: HTMLElement) {
   // ---------- the wheel ----------
   const measure = () => {
     if (narrow.matches) { geo = above(s.w); return; }
-    const r = Math.min(s.h * (top ? 0.5 : 0.46), s.w * 0.56); geo = { x: 0, y: s.h / 2, r, base: 0 }; const g = grip.style, R = r * 1.14; g.left = `${-R}px`; g.top = `${geo.y - R}px`; g.width = g.height = `${R * 2}px`; box.style.setProperty("--room", `${Math.round(s.w - r * 0.953 - 34)}px`);
+    const r = Math.min(s.h * (grand ? 0.5 : 0.46), s.w * 0.56); geo = { x: 0, y: s.h / 2, r, base: 0 }; const g = grip.style, R = r * 1.14; g.left = `${-R}px`; g.top = `${geo.y - R}px`; g.width = g.height = `${R * 2}px`; box.style.setProperty("--room", `${Math.round(s.w - r * 0.953 - 34)}px`);
   };
   const bars = (more = extra(), tilt = clamp(vel / 620 - more / 70, -1.1, 1.1)): Bar[] => wheel(geo, turn + more, LIT, REST, Math.abs(tilt) < 0.01 ? 0 : tilt);
   /** The names stand around the rim. The chosen one makes room for the line to its picture. */
@@ -43,14 +43,14 @@ export function dial(root: HTMLElement) {
     return (going && spin > 0) || !!held?.moved || vel !== 0 || Math.abs(turn + STEP * goal + OFF) > 0.001;
   }, () => measure());
   const angle = (e: PointerEvent) => { const b = box.getBoundingClientRect(); return narrow.matches ? deg((e.clientX - b.left) / geo.r) : deg(Math.atan2(e.clientY - b.top - geo.y, e.clientX - b.left - geo.x)); };
-  box.addEventListener("pointerdown", (e) => { if (e.button) return; held = { id: e.pointerId, a: angle(e), turn, x: e.clientX, y: e.clientY, moved: false, last: turn, time: e.timeStamp, v: 0 }; });
-  box.addEventListener("pointermove", (e) => {
+  box.addEventListener("pointerdown", (e) => { if (e.button) return; held = { id: e.pointerId, a: angle(e), turn, x: e.clientX, y: e.clientY, moved: false, last: turn, time: e.timeStamp, v: 0 }; listen(true); });
+  const follow = (e: PointerEvent) => {
     if (!held || e.pointerId !== held.id) return;
     if (!held.moved) { if (Math.hypot(e.clientX - held.x, e.clientY - held.y) < 6) return; held.moved = true; box.setPointerCapture(e.pointerId); box.classList.add("held"); }
     turn = held.turn + near(angle(e) - held.a); const d = Math.max(1, e.timeStamp - held.time) / 1000; held.v = lerp(held.v, clamp((turn - held.last) / d, -900, 900), 0.4); vel = held.v; held.last = turn; held.time = e.timeStamp; s.wake();
-  });
+  };
   const drop = (e: PointerEvent) => {
-    if (!held || e.pointerId !== held.id) return; const h = held; held = null; box.classList.remove("held");
+    if (!held || e.pointerId !== held.id) return; const h = held; held = null; listen(false); box.classList.remove("held");
     if (h.moved) { vel = e.timeStamp - h.time > 90 ? 0 : h.v; goal = Math.round(-(turn + vel * 0.16 + OFF) / STEP); }
     else if (e.type === "pointerup") {
       const b = (e.target as Element).closest<HTMLElement>("[data-k]"), r = box.getBoundingClientRect(); if (b) go(+b.dataset.k!);
@@ -59,7 +59,8 @@ export function dial(root: HTMLElement) {
     }
     s.wake();
   };
-  box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
+  // While it is held, the wheel follows the pointer over the whole window: a quick pull may begin at its edge and end outside.
+  const listen = (on: boolean) => { const f = on ? addEventListener : removeEventListener; f("pointermove", follow as EventListener); f("pointerup", drop as EventListener); f("pointercancel", drop as EventListener); };
   box.addEventListener("keydown", (e) => { const n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], end = { Home: 0, End: 11 }[e.key]; if (n == null && end == null) return; e.preventDefault(); if (n) by(n); else go(end!); names[mod(goal, 12)].focus({ preventScroll: true }); });
   box.addEventListener("click", (e) => { const b = (e.target as Element).closest<HTMLElement>("[data-k]"); if (b && e.detail === 0) go(+b.dataset.k!); });          // pressed with a key
   $("[data-back]").onclick = () => by(-1); $("[data-next]").onclick = () => by(1); choose.onchange = () => go(+choose.value);
